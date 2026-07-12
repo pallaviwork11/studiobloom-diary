@@ -11,40 +11,74 @@ const POSES: Record<Mood, string> = {
   evening: sleep,
 };
 
+const DEFAULT_MESSAGES: Record<Mood, string> = {
+  morning: "Good morning! Let's bloom ☀️",
+  midday: "Keep going — you've got this ✨",
+  evening: "What a day… rest soon 🌙",
+};
+
+const CHEER_LINES = [
+  "Wow, you're so cool! Great work 🎉",
+  "Amazing! Look at you go 🌟",
+  "That's my superstar! 💫",
+  "Yay! Track recorded 🎉",
+];
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+  return reduced;
+}
+
 export function DogMascot({
   bounceKey,
-  moodMessage,
   mood,
 }: {
   bounceKey: number;
+  /** Kept for backwards compatibility; ignored in favour of time-based defaults. */
   moodMessage?: string;
   mood?: Mood | null;
 }) {
-  const [bouncing, setBouncing] = useState(false);
-  const [speech, setSpeech] = useState<string | null>(null);
+  const [cheering, setCheering] = useState(false);
+  const [cheerLine, setCheerLine] = useState<string | null>(null);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     if (bounceKey === 0) return;
-    setBouncing(true);
-    const phrases = ["yay!", "so proud!", "woof! 🌸", "sparkle!", "you bloom!"];
-    setSpeech(phrases[Math.floor(Math.random() * phrases.length)]);
-    const t1 = setTimeout(() => setBouncing(false), 900);
-    const t2 = setTimeout(() => setSpeech(null), 1800);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
+    const line = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
+    setCheerLine(line);
+    setCheering(true);
+    const t = setTimeout(() => {
+      setCheering(false);
+      setCheerLine(null);
+    }, 3500);
+    return () => clearTimeout(t);
   }, [bounceKey]);
 
-  const bubble = speech ?? moodMessage;
-  const pose = bouncing ? cheer : mood ? POSES[mood] : wave;
+  const activeMood: Mood = mood ?? "morning";
+  const pose = cheering ? cheer : POSES[activeMood];
+  const bubble = cheerLine ?? DEFAULT_MESSAGES[activeMood];
+
+  const motionClass = cheering
+    ? reduced
+      ? "animate-fade-in"
+      : "animate-bounce-soft"
+    : "animate-float-slow";
 
   return (
     <div className="pointer-events-none fixed bottom-3 right-3 z-30 sm:bottom-5 sm:right-5">
       <div className="relative">
         {bubble && (
           <div
-            className="pointer-events-none absolute -top-1 right-[68px] max-w-[160px] -translate-y-full rounded-2xl rounded-br-sm border border-[color:var(--color-blush-deep)]/30 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[color:var(--color-magic)] shadow-[var(--shadow-soft)] whitespace-nowrap"
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute -top-1 right-[68px] max-w-[180px] -translate-y-full rounded-2xl rounded-br-sm border border-[color:var(--color-blush-deep)]/30 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[color:var(--color-magic)] shadow-[var(--shadow-soft)] whitespace-nowrap"
           >
             {bubble}
             <span
@@ -54,7 +88,7 @@ export function DogMascot({
           </div>
         )}
         <div
-          className={`relative select-none ${bouncing ? "animate-bounce-soft" : "animate-float-slow"}`}
+          className={`relative select-none ${motionClass}`}
           aria-label="Bloom the clay dog mascot"
         >
           <img
