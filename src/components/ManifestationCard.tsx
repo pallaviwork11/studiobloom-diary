@@ -239,7 +239,7 @@ export function GiftFloatingButton({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       aria-label="Open a gift from the universe"
-      className="fixed bottom-5 right-5 z-30 flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--color-blush-deep)] via-[color:var(--color-lilac-deep)] to-[color:var(--color-peach)] text-2xl shadow-[0_14px_36px_-10px_rgba(255,157,198,0.65)] transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:right-6"
+      className="fixed bottom-5 left-5 z-30 flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--color-blush-deep)] via-[color:var(--color-lilac-deep)] to-[color:var(--color-peach)] text-2xl shadow-[0_14px_36px_-10px_rgba(255,157,198,0.65)] transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:left-6"
     >
       <span aria-hidden>🎁</span>
       <span
