@@ -329,17 +329,68 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
   );
 }
 
+export function GiftCallout({ onClick }: { onClick: () => void }) {
+  return (
+    <div className="mt-8 flex justify-center sm:mt-10">
+      <button
+        onClick={onClick}
+        aria-label="Open your gift from the universe"
+        className="group relative w-full max-w-md overflow-hidden rounded-[24px] p-[2px] animate-shimmer-pulse focus:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--color-lilac-deep)]/60"
+        style={{
+          background:
+            "linear-gradient(135deg, #ff9dc6 0%, #ffd88a 45%, #c9b8ff 100%)",
+        }}
+      >
+        <div
+          className="relative flex min-h-[112px] items-center gap-4 rounded-[22px] px-5 py-4 text-left sm:px-6 sm:py-5"
+          style={{
+            background:
+              "linear-gradient(135deg, #fff7ef 0%, #ffe3f1 55%, #e9e3ff 100%)",
+          }}
+        >
+          {/* shimmer sweep */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 animate-shimmer-sweep"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%)",
+            }}
+          />
+          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/80 shadow-[0_10px_24px_-10px_rgba(255,157,198,0.7)] sm:h-20 sm:w-20">
+            <ClayGift size={64} className="animate-float-slow" />
+          </div>
+          <div className="relative flex-1">
+            <div className="text-[15px] font-bold leading-snug text-[color:var(--color-magic)] sm:text-base">
+              🎁 Open your gift from the universe ✨
+            </div>
+            <div className="mt-1 font-warm-serif text-[13px] italic leading-snug text-[color:var(--color-muted-foreground)] sm:text-sm">
+              a little message is waiting for you
+            </div>
+          </div>
+          <span
+            aria-hidden
+            className="relative text-[color:var(--color-blush-deep)] transition group-hover:translate-x-1"
+          >
+            →
+          </span>
+        </div>
+      </button>
+    </div>
+  );
+}
+
 export function GiftFloatingButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       aria-label="Open a gift from the universe"
-      className="fixed bottom-5 left-5 z-30 flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--color-blush-deep)] via-[color:var(--color-lilac-deep)] to-[color:var(--color-peach)] text-2xl shadow-[0_14px_36px_-10px_rgba(255,157,198,0.65)] transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:left-6"
+      className="fixed bottom-5 left-5 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/80 text-lg shadow-[0_10px_24px_-10px_rgba(180,150,220,0.7)] backdrop-blur transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:left-6"
     >
-      <span aria-hidden>🎁</span>
+      <ClayGift size={28} />
       <span
         aria-hidden
-        className="absolute -right-1 -top-1 animate-twinkle text-xs text-[color:var(--color-butter)]"
+        className="absolute -right-0.5 -top-0.5 animate-twinkle text-[10px] text-[color:var(--color-butter)]"
       >
         ✨
       </span>
