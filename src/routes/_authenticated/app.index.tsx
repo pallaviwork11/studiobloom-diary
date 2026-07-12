@@ -113,11 +113,14 @@ function Index() {
     queryKey: ["streak"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("blocks")
-        .select("date, status")
-        .in("status", ["done", "half", "partial"]);
+        .from("days")
+        .select("date, completion_pct, released")
+        .eq("released", true)
+        .gte("completion_pct", 40);
       if (error) throw error;
-      const dates = Array.from(new Set((data ?? []).map((r: { date: string }) => r.date)));
+      const dates = Array.from(
+        new Set((data ?? []).map((r: { date: string }) => r.date)),
+      );
       return computeStreak(dates, todayISO());
     },
   });
