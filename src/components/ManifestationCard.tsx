@@ -231,12 +231,13 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
         <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[color:var(--color-cream)] via-white to-[color:var(--color-blush)] px-6 pb-7 pt-6">
           <Particles />
           <SparkleBurst triggerKey={burstKey} />
+          <WandReveal triggerKey={burstKey} />
 
           {/* Close */}
           <button
             onClick={onClose}
             aria-label="Close gift"
-            className="absolute right-3 top-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/70 text-[color:var(--color-magic)] shadow-sm transition hover:scale-105 active:scale-95"
+            className="absolute right-3 top-3 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/70 text-[color:var(--color-magic)] shadow-sm transition hover:scale-105 active:scale-95"
           >
             ✕
           </button>
@@ -250,7 +251,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
             </span>
           </div>
 
-          {/* Emoji clipart */}
+          {/* Clay gift icon */}
           <div className="relative z-10 mt-5 flex justify-center">
             <div
               className="flex h-32 w-32 items-center justify-center rounded-full bg-white/80 shadow-[0_10px_30px_-10px_rgba(180,150,220,0.6)] animate-float-slow"
@@ -259,15 +260,20 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
                   "radial-gradient(circle at 30% 30%, #ffffff 0%, #ffe3f1 60%, #e9e3ff 100%)",
               }}
             >
-              <span
-                aria-hidden
-                className="text-[76px] leading-none drop-shadow-[0_4px_10px_rgba(255,157,198,0.5)]"
-                style={{ filter: "saturate(1.1)" }}
-              >
-                {current?.emoji ?? "🎁"}
-              </span>
+              {current?.emoji && current.emoji !== "🎁" ? (
+                <span
+                  aria-hidden
+                  className="text-[76px] leading-none drop-shadow-[0_4px_10px_rgba(255,157,198,0.5)]"
+                  style={{ filter: "saturate(1.1)" }}
+                >
+                  {current.emoji}
+                </span>
+              ) : (
+                <ClayGift size={104} />
+              )}
             </div>
           </div>
+
 
           {/* Affirmation text */}
           <div
