@@ -1,11 +1,11 @@
-const decorItems = [
-  { emoji: "🌸", top: "8%", left: "6%", anim: "animate-float-slow", size: "text-4xl", delay: "0s" },
-  { emoji: "✨", top: "18%", left: "88%", anim: "animate-float-medium", size: "text-3xl", delay: "0.6s" },
-  { emoji: "🌷", top: "42%", left: "3%", anim: "animate-float-medium", size: "text-3xl", delay: "1.2s" },
-  { emoji: "⭐", top: "58%", left: "92%", anim: "animate-float-slow", size: "text-2xl", delay: "0.3s" },
-  { emoji: "🌼", top: "76%", left: "8%", anim: "animate-float-slow", size: "text-4xl", delay: "1.5s" },
-  { emoji: "💫", top: "88%", left: "82%", anim: "animate-float-medium", size: "text-3xl", delay: "0.9s" },
-  { emoji: "🌺", top: "30%", left: "50%", anim: "animate-float-slow", size: "text-2xl", delay: "2s" },
+import type { CSSProperties } from "react";
+
+// Subtle corner-only decorations — kept far from the central content column.
+const decorItems: { emoji: string; anim: string; size: string; style: CSSProperties }[] = [
+  { emoji: "🌸", anim: "animate-float-slow", size: "text-3xl", style: { top: "4%", left: "4%" } },
+  { emoji: "✨", anim: "animate-float-medium", size: "text-2xl", style: { top: "6%", right: "5%", animationDelay: "0.6s" } },
+  { emoji: "🌼", anim: "animate-float-slow", size: "text-3xl", style: { bottom: "6%", left: "5%", animationDelay: "1.2s" } },
+  { emoji: "💫", anim: "animate-float-medium", size: "text-2xl", style: { bottom: "12%", right: "6%", animationDelay: "0.9s" } },
 ];
 
 export function FloatingDecor() {
@@ -14,8 +14,8 @@ export function FloatingDecor() {
       {decorItems.map((d, i) => (
         <span
           key={i}
-          className={`absolute ${d.anim} ${d.size} opacity-60 select-none`}
-          style={{ top: d.top, left: d.left, animationDelay: d.delay }}
+          className={`absolute ${d.anim} ${d.size} opacity-40 select-none`}
+          style={d.style}
         >
           {d.emoji}
         </span>
