@@ -172,12 +172,32 @@ function WandReveal({ triggerKey }: { triggerKey: number }) {
   );
 }
 
+function IdleFairy() {
+  // A soft, hovering fairy in the top-right of the card with a tiny sparkling wand.
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute right-4 top-14 z-10 animate-float-slow"
+      style={{ width: 68, height: 68 }}
+    >
+      <span className="absolute inset-0 flex items-center justify-center text-[42px] drop-shadow-[0_4px_10px_rgba(255,180,220,0.6)]">
+        🧚‍♀️
+      </span>
+      {/* wand tip sparkles */}
+      <span className="absolute -bottom-1 -left-2 animate-twinkle text-[14px] text-[color:var(--color-butter)]" style={{ textShadow: "0 0 6px rgba(255,240,180,0.9)" }}>✦</span>
+      <span className="absolute -bottom-3 left-2 animate-twinkle text-[10px] text-[color:var(--color-blush-deep)]" style={{ animationDelay: "0.6s" }}>✧</span>
+      <span className="absolute bottom-1 -left-4 animate-twinkle text-[9px] text-[color:var(--color-lilac-deep)]" style={{ animationDelay: "1.1s" }}>·</span>
+    </div>
+  );
+}
+
 export function ManifestationCard({ onClose }: { onClose: () => void }) {
   const [affirmations, setAffirmations] = useState<Affirmation[]>([]);
   const [current, setCurrent] = useState<Affirmation | null>(null);
   const [ribbon, setRibbon] = useState<string>(RIBBONS[0]);
   const [burstKey, setBurstKey] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [receiving, setReceiving] = useState(false);
   const prevId = useRef<string | undefined>(undefined);
 
   useEffect(() => {
@@ -214,6 +234,16 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
     }
   }
 
+  function receive() {
+    if (receiving) return;
+    setReceiving(true);
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // Let the slow wand + glitter breathe, then close with a warm feeling.
+    window.setTimeout(onClose, reduced ? 700 : 2900);
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-magic)]/25 p-4 backdrop-blur-sm"
@@ -232,7 +262,8 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
         <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[color:var(--color-cream)] via-white to-[color:var(--color-blush)] px-6 pb-7 pt-6">
           <Particles />
           <SparkleBurst triggerKey={burstKey} />
-          <WandReveal triggerKey={burstKey} />
+          {!receiving && <IdleFairy />}
+          {receiving && <WandReveal triggerKey={burstKey} />}
 
           {/* Close */}
           <button
@@ -307,10 +338,18 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
           {/* Actions */}
           <div className="relative z-10 mt-6 flex flex-col gap-2">
             <button
+              onClick={receive}
+              disabled={loading || !current || receiving}
+              aria-label="Receive this gift from the universe"
+              className="min-h-[48px] w-full rounded-full bg-gradient-to-r from-[color:var(--color-blush-deep)] via-[color:var(--color-peach)] to-[color:var(--color-lilac-deep)] px-6 py-3 text-sm font-bold text-white shadow-[0_16px_40px_-12px_rgba(255,157,198,0.7)] transition hover:scale-[1.02] active:scale-95 disabled:opacity-70"
+            >
+              {receiving ? "✨ Receiving…" : "I receive it 🌸"}
+            </button>
+            <button
               onClick={another}
-              disabled={loading || affirmations.length === 0}
+              disabled={loading || affirmations.length === 0 || receiving}
               aria-label="Draw another gift from the universe"
-              className="min-h-[48px] w-full rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] active:scale-95 disabled:opacity-60"
+              className="min-h-[44px] w-full rounded-full bg-white/70 px-6 py-2.5 text-sm font-bold text-[color:var(--color-magic)] shadow-sm transition hover:scale-[1.02] active:scale-95 disabled:opacity-60"
             >
               ✨ Another gift
             </button>
@@ -320,6 +359,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
+
 
 export function GiftCallout({ onClick }: { onClick: () => void }) {
   return (
