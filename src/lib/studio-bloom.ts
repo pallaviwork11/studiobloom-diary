@@ -195,20 +195,64 @@ export function shiftISO(iso: string, deltaDays: number): string {
   return `${yy}-${mm}-${dd}`;
 }
 
-export function summaryNoteFor(done: number, total: number, pct: number): string {
-  if (total === 0) {
-    return "A quiet day, and that is enough. Tomorrow's album is a fresh page. 🌱";
+function hashString(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h << 5) - h + s.charCodeAt(i);
+    h |= 0;
   }
-  if (pct >= 80) {
-    return `You recorded ${done} of ${total} tracks — a beautiful album. Rest now, you've earned it. 🌸`;
-  }
-  if (pct >= 50) {
-    return `A steady, tender album — ${done} of ${total} tracks bloomed today. Proud of you. ✨`;
-  }
-  if (pct >= 20) {
-    return `A few soft notes today. Every track counts, and tomorrow begins gently. 🌷`;
-  }
-  return "Some tracks today, and that still counts. Tomorrow's album is a fresh start. 🌱";
+  return Math.abs(h);
+}
+
+export function summaryNoteFor(done: number, dayIso: string = todayISO()): string {
+  const bucket =
+    done === 0
+      ? {
+          variants: [
+            "Showing up is a bloom of its own — and you did. 🌱",
+            "You gave today your gentle attention, and that matters. 🌷",
+            "A quiet day still counts. Tomorrow's album opens with you. 💫",
+            "Every day you tend to yourself is a win. 🌸",
+          ],
+        }
+      : done <= 1
+        ? {
+            variants: [
+              "You bloomed 1 beautiful track today — that's real momentum. So proud of you. ✨",
+              "One win recorded. Look at everything you made happen today. 💫",
+              "You showed up and finished 1 track — every one counts. Proud of you. 🌸",
+              "A single bloom is still a bloom. Today was a yes. 🌼",
+            ],
+          }
+        : done <= 3
+          ? {
+              variants: [
+                "You bloomed ${count} beautiful tracks today — that's real momentum. So proud of you. ✨",
+                "${count} wins recorded. Look at everything you made happen today. 💫",
+                "You showed up and finished ${count} tracks — every one counts. Proud of you. 🌸",
+                "${count} little blooms today, and each one is worth celebrating. 🌼",
+              ],
+            }
+          : done <= 5
+            ? {
+                variants: [
+                  "You bloomed ${count} beautiful tracks today — that's real momentum. So proud of you. ✨",
+                  "${count} wins recorded. Look at everything you made happen today. 💫",
+                  "You showed up and finished ${count} tracks — every one counts. Proud of you. 🌸",
+                  "What a bright album — ${count} tracks bloomed, and you led every one. 💗",
+                ],
+              }
+            : {
+                variants: [
+                  "You bloomed ${count} beautiful tracks today — that's real momentum. So proud of you. ✨",
+                  "${count} wins recorded. Look at everything you made happen today. 💫",
+                  "You showed up and finished ${count} tracks — every one counts. Proud of you. 🌸",
+                  "A magnificent album — ${count} tracks strong. You are unstoppable. 🌟",
+                ],
+              };
+  const h = hashString(dayIso);
+  const tpl = bucket.variants[h % bucket.variants.length];
+  return tpl.replace(/\${count}/g, String(done));
 }
 
 // Soft scale for heatmap tint: pale gray → pink → warm gold at 100%.
