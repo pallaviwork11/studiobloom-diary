@@ -396,7 +396,7 @@ function ReflectScreen({
         <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--color-magic)]/70">
           Mood
         </div>
-        <div className="mt-2 grid grid-cols-4 gap-2">
+        <div className="mt-2 grid grid-cols-3 gap-2">
           {MOOD_OPTIONS.map((m) => {
             const active = mood === m.key;
             return (
@@ -406,14 +406,14 @@ function ReflectScreen({
                 onClick={() => setMood(m.key)}
                 aria-pressed={active}
                 aria-label={m.label}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2 text-[11px] font-bold transition active:scale-95 ${
+                className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2 text-[11px] font-bold leading-tight transition active:scale-95 ${
                   active
                     ? "border-[color:var(--color-blush-deep)] bg-gradient-to-br from-[color:var(--color-blush)] to-[color:var(--color-lilac)] text-[color:var(--color-magic)] shadow-md scale-[1.03]"
                     : "border-white/60 bg-white/80 text-[color:var(--color-muted-foreground)] hover:scale-[1.02]"
                 }`}
               >
                 <span className="text-2xl leading-none">{m.emoji}</span>
-                <span>{m.label}</span>
+                <span className="text-center">{m.label}</span>
               </button>
             );
           })}
