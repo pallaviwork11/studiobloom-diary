@@ -275,10 +275,10 @@ function Index() {
       <DogMascot bounceKey={bounceKey} moodMessage={theme?.dogMessage} />
 
       <main className="min-h-screen px-4 pb-32 pt-6 sm:pt-10">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-2xl">
           <TopBar xp={totalXp} streak={streakQ.data ?? 0} />
 
-          <header className="mt-8 text-center">
+          <header className="mt-14 text-center sm:mt-20">
             {theme ? (
               <div key={theme.mood} className="animate-hero-in">
                 <div
@@ -287,20 +287,15 @@ function Index() {
                 >
                   <span>🎧</span> Studio Bloom
                 </div>
-                <h1 className="mt-4 text-3xl font-bold leading-tight text-[color:var(--color-magic)] sm:text-5xl">
+                <h1 className="mt-6 text-3xl font-bold leading-tight text-[color:var(--color-magic)] sm:text-5xl">
                   {theme.title}
-                  <span className="mt-1 block text-lg font-medium text-[color:var(--color-muted-foreground)] sm:text-2xl">
-                    🌸 {prettyDate(today)} 🌸
-                  </span>
                 </h1>
-                <p className="mt-3 text-sm text-[color:var(--color-foreground)]/80 sm:text-base">
+                <p className="mt-4 text-sm text-[color:var(--color-muted-foreground)] sm:text-base">
+                  {prettyDate(today)}
+                </p>
+                <p className="mt-2 text-sm text-[color:var(--color-foreground)]/75 sm:text-base">
                   {theme.greeting}
                 </p>
-                {blocks.length > 0 && (
-                  <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
-                    {doneCount} of {blocks.length} tracks finished — keep blooming ✨
-                  </p>
-                )}
               </div>
             ) : (
               <div className="h-32" />
@@ -309,18 +304,18 @@ function Index() {
 
           {/* Mood-specific hero widget */}
           {theme?.mood === "midday" && (
-            <div className="mt-6 flex justify-center animate-hero-in">
-              <div className="flex items-center gap-4 rounded-[24px] border border-white/70 bg-white/70 px-5 py-4 shadow-[var(--shadow-soft)] backdrop-blur">
+            <div className="mt-10 flex justify-center animate-hero-in sm:mt-12">
+              <div className="flex w-full max-w-sm items-center gap-6 rounded-[28px] border border-white/70 bg-white/70 px-7 py-6 shadow-[var(--shadow-soft)] backdrop-blur">
                 <ProgressRing
                   pct={pct}
                   color={theme.accent}
                   label={`Today's completion ${pct} percent`}
                 />
                 <div className="text-left">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-muted-foreground)]">
-                    mid-album
+                  <div className="text-base font-bold leading-snug text-[color:var(--color-magic)]">
+                    Mid-album
                   </div>
-                  <div className="text-base font-bold text-[color:var(--color-magic)]">
+                  <div className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
                     keep the rhythm 🌤️
                   </div>
                 </div>
@@ -329,7 +324,7 @@ function Index() {
           )}
 
           {theme?.mood === "evening" && (
-            <div className="mt-6 flex justify-center animate-hero-in">
+            <div className="mt-10 flex justify-center animate-hero-in sm:mt-12">
               <button
                 onClick={() => setReviewOpen(true)}
                 aria-label="Start evening review"
@@ -340,7 +335,7 @@ function Index() {
             </div>
           )}
 
-          <div className="mt-6 flex justify-center">
+          <div className="mt-10 flex justify-center sm:mt-12">
             <button
               onClick={() => setDialogOpen(true)}
               aria-label="Add a new track"
@@ -349,6 +344,7 @@ function Index() {
               ＋ Add track
             </button>
           </div>
+
 
           <section className="mt-8 space-y-4">
             {todayQ.isLoading && (
