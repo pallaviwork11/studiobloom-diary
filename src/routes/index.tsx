@@ -26,6 +26,8 @@ import { EveningReviewFlow } from "@/components/EveningReviewFlow";
 import { PrimaryNav } from "@/components/PrimaryNav";
 import { JourneyMiniPreview } from "@/components/JourneyMiniPreview";
 import { EveningReleaseCard } from "@/components/EveningReleaseCard";
+import { AmbientSound } from "@/components/AmbientSound";
+import { WelcomePop } from "@/components/WelcomePop";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -308,6 +310,8 @@ function Index() {
       {giftOpenedOnce && !giftOpen && (
         <GiftFloatingButton onClick={() => setGiftOpen(true)} />
       )}
+      <AmbientSound />
+      <WelcomePop mood={mood} />
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
       {reviewOpen && (
         <EveningReviewFlow onClose={() => setReviewOpen(false)} />
