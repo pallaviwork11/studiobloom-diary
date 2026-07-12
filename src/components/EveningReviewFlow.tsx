@@ -262,6 +262,7 @@ export function EveningReviewFlow({ onClose }: Props) {
 
         {phase === "finished" && (
           <Celebration
+            blocks={blocks ?? []}
             stats={stats}
             mood={mood}
             reflection={reflection}
