@@ -118,20 +118,37 @@ function Index() {
       if (error || cancelled) return;
       const have = new Set((existing ?? []).map((r: { title: string }) => r.title));
       const missing = SEED.filter((s) => !have.has(s.title));
-      if (missing.length === 0) return;
-      const rows = missing.map((s) => ({
-        date: today,
-        title: s.title,
-        emoji: s.emoji,
-        color: s.color,
-        start_time: s.start_time || null,
-        end_time: s.end_time || null,
-        music_url: null,
-      }));
-      const { error: insErr } = await supabase.from("blocks").insert(rows);
-      if (insErr) {
-        console.error("[Seed] insert failed", insErr);
-        return;
+      if (missing.length > 0) {
+        const rows = missing.map((s) => ({
+          date: today,
+          title: s.title,
+          emoji: s.emoji,
+          color: s.color,
+          start_time: s.start_time || null,
+          end_time: s.end_time || null,
+          music_url: null,
+        }));
+        const { error: insErr } = await supabase.from("blocks").insert(rows);
+        if (insErr) {
+          console.error("[Seed] insert failed", insErr);
+          return;
+        }
+      }
+      // One-time reset: clear any statuses left over from earlier test runs
+      // so the album starts pending (0 XP, 0%). Runs once per browser.
+      try {
+        const RESET_KEY = `bloom.reset-pending.v1.${today}`;
+        if (!localStorage.getItem(RESET_KEY)) {
+          const { error: resErr } = await supabase
+            .from("blocks")
+            .update({ status: "pending" })
+            .eq("date", today)
+            .neq("status", "pending");
+          if (resErr) console.error("[Seed] reset failed", resErr);
+          localStorage.setItem(RESET_KEY, "1");
+        }
+      } catch {
+        /* ignore */
       }
       qc.invalidateQueries({ queryKey: ["blocks", today] });
     })();
