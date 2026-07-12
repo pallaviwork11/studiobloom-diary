@@ -170,7 +170,7 @@ export function EveningReviewFlow({ onClose }: Props) {
     const pct = completionPct(list);
     const doneCount = list.filter((b) => b.status === "done").length;
     const streak = pct >= 40 ? prevStreak + 1 : 0;
-    const note = summaryNoteFor(doneCount, list.length, pct);
+    const note = summaryNoteFor(doneCount, targetDate);
     return { xp, pct, doneCount, streak, note };
   }, [blocks, prevStreak]);
 
@@ -533,8 +533,8 @@ function Celebration({
           🌸 Look what you finished today
         </div>
         {finished.length === 0 ? (
-          <p className="mt-3 text-center text-xs text-[color:var(--color-muted-foreground)]">
-            No tracks fully done — every bloom counts, even a small one 🌱
+          <p className="mt-3 text-center text-xs font-warm-serif text-[color:var(--color-foreground)]">
+            Every small step still counts — you're blooming in your own rhythm 🌱
           </p>
         ) : (
           <>
