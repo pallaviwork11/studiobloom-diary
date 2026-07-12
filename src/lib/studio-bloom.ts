@@ -53,7 +53,7 @@ export type Mood = "morning" | "midday" | "evening";
 
 export function moodForHour(hour: number): Mood {
   if (hour >= 5 && hour < 11) return "morning";
-  if (hour >= 11 && hour < 17) return "midday";
+  if (hour >= 11 && hour < 21) return "midday";
   return "evening";
 }
 
@@ -82,11 +82,11 @@ export const MOOD_THEMES: Record<Mood, MoodTheme> = {
   midday: {
     mood: "midday",
     title: "Midday Bloom 🌤️",
-    greeting: "You're mid-album — keep the rhythm.",
+    greeting: "You're mid-album — keep the rhythm, you're doing beautifully.",
     accent: "#8fc9a4",
     accentSoft: "#d6f5e3",
     gradient: "linear-gradient(135deg, #e9e3ff 0%, #ecf7ff 55%, #d6f5e3 100%)",
-    dogMessage: "keep going! you got this ✨",
+    dogMessage: "one more track — you've got this ✨",
     showStars: false,
   },
   evening: {
