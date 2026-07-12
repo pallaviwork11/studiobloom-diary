@@ -57,7 +57,7 @@ export function DogMascot({
     const t = setTimeout(() => {
       setCheering(false);
       setCheerLine(null);
-    }, 3500);
+    }, 60000);
     return () => clearTimeout(t);
   }, [bounceKey]);
 
