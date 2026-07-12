@@ -28,8 +28,10 @@ export function TrackCard({
   const isSet = block.status !== "pending";
 
   const handleClick = (s: BlockStatus) => {
-    onStatus(s);
-    if (s === "done" && !wasDone) {
+    // Toggle: tapping the same status again clears it back to pending.
+    const next: BlockStatus = block.status === s ? "pending" : s;
+    onStatus(next);
+    if (next === "done" && !wasDone) {
       setSparkKey((k) => k + 1);
       const el = rootRef.current;
       if (el) {
