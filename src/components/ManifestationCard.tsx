@@ -87,6 +87,91 @@ function SparkleBurst({ triggerKey }: { triggerKey: number }) {
   );
 }
 
+function WandReveal({ triggerKey }: { triggerKey: number }) {
+  const glitter = useMemo(
+    () =>
+      Array.from({ length: 22 }).map(() => ({
+        left: `${5 + Math.random() * 90}%`,
+        delay: `${Math.random() * 500}ms`,
+        size: 8 + Math.random() * 10,
+        color: ["#ffd88a", "#ffb6d5", "#c9b8ff", "#ffe3f1", "#fff2c2"][
+          Math.floor(Math.random() * 5)
+        ],
+        glyph: ["✦", "✧", "✨", "·", "❋"][Math.floor(Math.random() * 5)],
+      })),
+    [triggerKey],
+  );
+  return (
+    <div
+      key={triggerKey}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[22px]"
+    >
+      {/* shimmer settle wash */}
+      <div
+        className="absolute inset-0 animate-shimmer-settle"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.75) 0%, rgba(255,214,235,0.35) 40%, transparent 70%)",
+        }}
+      />
+      {/* wand */}
+      <div
+        className="absolute left-0 top-0 h-full w-full animate-wand-sweep"
+        style={{ transformOrigin: "50% 50%" }}
+      >
+        <svg
+          viewBox="0 0 120 120"
+          className="absolute left-[10%] top-[10%] h-24 w-24 drop-shadow-[0_4px_10px_rgba(255,214,150,0.7)]"
+        >
+          <defs>
+            <linearGradient id="wand-stick" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stopColor="#c9b8ff" />
+              <stop offset="100%" stopColor="#fff7ef" />
+            </linearGradient>
+            <radialGradient id="wand-star" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="60%" stopColor="#ffd88a" />
+              <stop offset="100%" stopColor="#ffb6d5" />
+            </radialGradient>
+          </defs>
+          <rect
+            x="55"
+            y="30"
+            width="6"
+            height="70"
+            rx="3"
+            fill="url(#wand-stick)"
+            transform="rotate(35 58 65)"
+          />
+          <path
+            d="M30 30 L36 18 L42 30 L54 24 L46 36 L58 42 L46 48 L54 60 L42 54 L36 66 L30 54 L18 60 L26 48 L14 42 L26 36 L18 24 Z"
+            fill="url(#wand-star)"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+        </svg>
+      </div>
+      {/* glitter fall */}
+      {glitter.map((g, i) => (
+        <span
+          key={i}
+          className="absolute top-0 animate-glitter-fall"
+          style={{
+            left: g.left,
+            fontSize: g.size,
+            color: g.color,
+            animationDelay: g.delay,
+            textShadow: "0 0 6px rgba(255,255,255,0.7)",
+          }}
+        >
+          {g.glyph}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function ManifestationCard({ onClose }: { onClose: () => void }) {
   const [affirmations, setAffirmations] = useState<Affirmation[]>([]);
   const [current, setCurrent] = useState<Affirmation | null>(null);
