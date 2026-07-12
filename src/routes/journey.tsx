@@ -126,8 +126,9 @@ function JourneyPage() {
             onEveningClick={() => eveningUnlocked && setReviewOpen(true)}
           />
 
-
+          <div className="mx-auto max-w-2xl">
           <header className="mt-10 text-center animate-hero-in">
+
             <h1 className="text-3xl font-bold text-[color:var(--color-magic)] sm:text-5xl">
               Your bloom journey
             </h1>
