@@ -51,6 +51,7 @@ export type Database = {
           start_time: string | null
           status: string
           title: string
+          user_id: string
           xp: number
         }
         Insert: {
@@ -65,6 +66,7 @@ export type Database = {
           start_time?: string | null
           status?: string
           title: string
+          user_id?: string
           xp?: number
         }
         Update: {
@@ -79,6 +81,7 @@ export type Database = {
           start_time?: string | null
           status?: string
           title?: string
+          user_id?: string
           xp?: number
         }
         Relationships: []
@@ -92,6 +95,7 @@ export type Database = {
           released: boolean
           streak: number
           updated_at: string
+          user_id: string
           xp_total: number
         }
         Insert: {
@@ -102,6 +106,7 @@ export type Database = {
           released?: boolean
           streak?: number
           updated_at?: string
+          user_id?: string
           xp_total?: number
         }
         Update: {
@@ -112,7 +117,32 @@ export type Database = {
           released?: boolean
           streak?: number
           updated_at?: string
+          user_id?: string
           xp_total?: number
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          ambient_sound: boolean
+          created_at: string
+          reduced_motion: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ambient_sound?: boolean
+          created_at?: string
+          reduced_motion?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          ambient_sound?: boolean
+          created_at?: string
+          reduced_motion?: boolean
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
