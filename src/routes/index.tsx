@@ -26,12 +26,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Stars() {
-  const stars = [
+  const stars: Array<{ top?: string; left?: string; right?: string; bottom?: string; size: number; delay: string }> = [
     { top: "8%", left: "6%", size: 10, delay: "0s" },
     { top: "14%", right: "8%", size: 8, delay: "0.5s" },
     { bottom: "14%", left: "7%", size: 9, delay: "1s" },
     { bottom: "10%", right: "9%", size: 11, delay: "0.8s" },
   ];
+
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
       {stars.map((s, i) => (
