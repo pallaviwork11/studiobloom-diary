@@ -182,9 +182,15 @@ function IdleFairy() {
       className="pointer-events-none absolute right-4 top-14 z-10 animate-float-slow"
       style={{ width: 68, height: 68 }}
     >
-      <span className="absolute inset-0 flex items-center justify-center text-[42px] drop-shadow-[0_4px_10px_rgba(255,180,220,0.6)]">
-        🧚‍♀️
-      </span>
+      <img
+        src={fairyImg}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        width={68}
+        height={68}
+        className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(255,180,220,0.6)]"
+      />
       {/* wand tip sparkles */}
       <span className="absolute -bottom-1 -left-2 animate-twinkle text-[14px] text-[color:var(--color-butter)]" style={{ textShadow: "0 0 6px rgba(255,240,180,0.9)" }}>✦</span>
       <span className="absolute -bottom-3 left-2 animate-twinkle text-[10px] text-[color:var(--color-blush-deep)]" style={{ animationDelay: "0.6s" }}>✧</span>
@@ -294,14 +300,13 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
                   "radial-gradient(circle at 30% 30%, #ffffff 0%, #ffe3f1 60%, #e9e3ff 100%)",
               }}
             >
-              {current?.emoji && current.emoji !== "🎁" ? (
-                <span
-                  aria-hidden
-                  className="text-[76px] leading-none drop-shadow-[0_4px_10px_rgba(255,157,198,0.5)]"
-                  style={{ filter: "saturate(1.1)" }}
-                >
-                  {current.emoji}
-                </span>
+              {current ? (
+                <ClayIcon
+                  category={current.category}
+                  fallback={current.emoji}
+                  size={112}
+                  className="drop-shadow-[0_10px_18px_rgba(255,157,198,0.45)]"
+                />
               ) : (
                 <ClayGift size={104} />
               )}
