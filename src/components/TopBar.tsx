@@ -6,7 +6,7 @@ export function TopBar({ xp, streak }: { xp: number; streak: number }) {
   const progress = xp >= 150 ? 100 : (xp / next) * 100;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/60 bg-white/70 px-5 py-4 shadow-[var(--shadow-soft)] backdrop-blur">
+    <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/60 bg-white/70 px-5 py-4 shadow-[var(--shadow-soft)] backdrop-blur">
       <div className="flex items-center gap-3">
         <div
           className="flex h-12 w-12 items-center justify-center rounded-full text-2xl shadow-inner"
@@ -24,7 +24,7 @@ export function TopBar({ xp, streak }: { xp: number; streak: number }) {
         </div>
       </div>
 
-      <div className="flex-1 min-w-[160px]">
+      <div className="min-w-[160px] flex-1">
         <div className="mb-1 flex items-center justify-between text-xs font-semibold text-[color:var(--color-muted-foreground)]">
           <span>✨ {xp} XP today</span>
           {xp < 150 && <span>→ {next}</span>}

@@ -28,7 +28,7 @@ export function PrimaryNav({ current, eveningUnlocked, onEveningClick }: Props) 
       {/* Desktop / tablet nav — horizontal pill row */}
       <nav
         aria-label="Primary"
-        className="mx-auto mt-4 hidden w-full max-w-xl items-center justify-center gap-2 rounded-full border border-white/60 bg-white/60 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur sm:flex"
+        className="mt-4 hidden w-full items-center justify-center gap-2 rounded-full border border-white/60 bg-white/60 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur sm:flex"
       >
         {ITEMS.map((item) => {
           const active = current === item.key;
