@@ -280,11 +280,14 @@ function JourneyPage() {
               🌱 Gathering your journey…
             </div>
           )}
+          </div>
         </div>
       </main>
+      {reviewOpen && <EveningReviewFlow onClose={() => setReviewOpen(false)} />}
     </>
   );
 }
+
 
 function SummaryStat({ label, value, bg }: { label: string; value: string; bg: string }) {
   return (
