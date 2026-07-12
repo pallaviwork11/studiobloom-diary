@@ -379,7 +379,9 @@ function Index() {
         onClose={() => setDialogOpen(false)}
         onSubmit={(t) => addTrack.mutateAsync(t)}
       />
-      <GiftFloatingButton onClick={() => setGiftOpen(true)} />
+      {giftOpenedOnce && !giftOpen && (
+        <GiftFloatingButton onClick={() => setGiftOpen(true)} />
+      )}
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
       {reviewOpen && (
         <EveningReview
