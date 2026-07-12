@@ -86,77 +86,97 @@ async function startAmbient(): Promise<{ stop: () => Promise<void> }> {
   const Tone = await import("tone");
   await Tone.start(); // must be from a user gesture
 
-  const master = new Tone.Gain(0.14).toDestination();
+  const master = new Tone.Gain(0).toDestination();
 
-  // Gentle low-pass to remove any harsh top-end.
-  const filter = new Tone.Filter(1400, "lowpass").connect(master);
-  filter.Q.value = 0.6;
+  // Gentle low-pass keeps everything cozy and soft.
+  const filter = new Tone.Filter(2600, "lowpass").connect(master);
+  filter.Q.value = 0.4;
 
-  // Long, slow reverb pad.
-  const reverb = new Tone.Reverb({ decay: 8, wet: 0.55, preDelay: 0.05 });
+  // Warm, sunlit reverb.
+  const reverb = new Tone.Reverb({ decay: 6, wet: 0.42, preDelay: 0.04 });
   await reverb.generate();
   reverb.connect(filter);
 
-  const chorus = new Tone.Chorus({ frequency: 0.4, depth: 0.6, wet: 0.35 }).connect(reverb);
+  const chorus = new Tone.Chorus({ frequency: 0.3, depth: 0.5, wet: 0.3 }).connect(reverb);
   chorus.start();
 
-  // Soft sine + triangle pad — no harsh transients.
+  // Warm sine pad — the bed of the track.
   const pad = new Tone.PolySynth(Tone.Synth, {
     oscillator: { type: "sine" },
-    envelope: { attack: 3.5, decay: 1.2, sustain: 0.9, release: 6 },
+    envelope: { attack: 3, decay: 1.5, sustain: 0.9, release: 6 },
   }).connect(chorus);
-  pad.volume.value = -14;
+  pad.volume.value = -15;
 
-  // Airy triangle layer, quieter.
+  // Airy triangle harmonics layered above the pad.
   const airy = new Tone.PolySynth(Tone.Synth, {
     oscillator: { type: "triangle" },
-    envelope: { attack: 4, decay: 1.5, sustain: 0.8, release: 8 },
+    envelope: { attack: 3.5, decay: 1.5, sustain: 0.7, release: 7 },
   }).connect(chorus);
-  airy.volume.value = -22;
+  airy.volume.value = -24;
 
-  // A calm progression in A minor pentatonic-ish territory.
+  // Music-box / bell pluck — bright but soft (fast attack, quick decay, no sustain).
+  const bell = new Tone.PolySynth(Tone.FMSynth, {
+    harmonicity: 3.01,
+    modulationIndex: 6,
+    oscillator: { type: "sine" },
+    modulation: { type: "sine" },
+    envelope: { attack: 0.005, decay: 1.6, sustain: 0, release: 1.6 },
+    modulationEnvelope: { attack: 0.01, decay: 0.4, sustain: 0, release: 0.4 },
+  }).connect(chorus);
+  bell.volume.value = -20;
+
+  // Hopeful C major I–V–vi–IV progression (C – G – Am – F).
   const chords: string[][] = [
-    ["A3", "C4", "E4", "G4"],
-    ["F3", "A3", "C4", "E4"],
-    ["G3", "B3", "D4", "F4"],
-    ["E3", "G3", "B3", "D4"],
+    ["C3", "E4", "G4", "C5"], // C  (I)
+    ["G2", "D4", "G4", "B4"], // G  (V)
+    ["A2", "E4", "A4", "C5"], // Am (vi)
+    ["F2", "C4", "F4", "A4"], // F  (IV)
   ];
-  const highNotes = ["E5", "G5", "A5", "C6", "D5"];
+  // Melody drawn from C major pentatonic — always consonant, never moody.
+  const melodyNotes = ["C5", "D5", "E5", "G5", "A5", "C6", "E6"];
 
-  Tone.Transport.bpm.value = 54;
+  Tone.Transport.bpm.value = 62;
 
   let step = 0;
   const chordLoop = new Tone.Loop((time) => {
     const chord = chords[step % chords.length];
-    pad.triggerAttackRelease(chord, "2m", time, 0.55);
+    pad.triggerAttackRelease(chord, "2m", time, 0.5);
+    // A quieter octave-up shimmer on the top voice.
+    const top = chord[chord.length - 1];
+    airy.triggerAttackRelease(top, "2m", time + 0.02, 0.3);
     step += 1;
   }, "2m").start(0);
 
-  // Occasional sparkle — sparse, low volume.
-  const sparkleLoop = new Tone.Loop((time) => {
-    if (Math.random() < 0.55) {
-      const n = highNotes[Math.floor(Math.random() * highNotes.length)];
-      airy.triggerAttackRelease(n, "1n", time + Math.random() * 0.4, 0.35);
+  // Sparse music-box plucks — gentle, uplifting sparkles.
+  const bellLoop = new Tone.Loop((time) => {
+    if (Math.random() < 0.7) {
+      const n = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+      bell.triggerAttackRelease(n, "4n", time + Math.random() * 0.3, 0.5);
     }
-  }, "1m").start("2m");
+    // Occasional two-note twinkle for whimsy.
+    if (Math.random() < 0.25) {
+      const n2 = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+      bell.triggerAttackRelease(n2, "8n", time + 0.55 + Math.random() * 0.25, 0.35);
+    }
+  }, "2n").start("1m");
 
-  // Fade in the master gently to avoid any pop.
-  master.gain.value = 0;
-  master.gain.rampTo(0.14, 2.5);
+  // Gentle fade-in — no pops.
+  master.gain.rampTo(0.16, 3);
 
   Tone.Transport.start("+0.05");
 
   return {
     stop: async () => {
       try {
-        master.gain.rampTo(0, 0.8);
-        await new Promise((r) => setTimeout(r, 850));
+        master.gain.rampTo(0, 1);
+        await new Promise((r) => setTimeout(r, 1050));
         Tone.Transport.stop();
         Tone.Transport.cancel();
         chordLoop.dispose();
-        sparkleLoop.dispose();
+        bellLoop.dispose();
         pad.dispose();
         airy.dispose();
+        bell.dispose();
         chorus.dispose();
         reverb.dispose();
         filter.dispose();
