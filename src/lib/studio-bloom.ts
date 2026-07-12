@@ -40,14 +40,77 @@ export function todayISO() {
   return `${y}-${m}-${day}`;
 }
 
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 export function prettyDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
+  return `${WEEKDAYS[date.getDay()]}, ${MONTHS[m - 1]} ${d}`;
+}
+
+export type Mood = "morning" | "midday" | "evening";
+
+export function moodForHour(hour: number): Mood {
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 17) return "midday";
+  return "evening";
+}
+
+export interface MoodTheme {
+  mood: Mood;
+  title: string;
+  greeting: string;
+  accent: string;
+  accentSoft: string;
+  gradient: string;
+  dogMessage: string;
+  showStars: boolean;
+}
+
+export const MOOD_THEMES: Record<Mood, MoodTheme> = {
+  morning: {
+    mood: "morning",
+    title: "Rise & Bloom ☀️",
+    greeting: "Good morning — a fresh album awaits you.",
+    accent: "#ff9dc6",
+    accentSoft: "#ffe3f1",
+    gradient: "linear-gradient(135deg, #ffe3f1 0%, #fff7ef 55%, #ffe8b8 100%)",
+    dogMessage: "morning cuddle! 🌷",
+    showStars: false,
+  },
+  midday: {
+    mood: "midday",
+    title: "Midday Bloom 🌤️",
+    greeting: "You're mid-album — keep the rhythm.",
+    accent: "#8fc9a4",
+    accentSoft: "#d6f5e3",
+    gradient: "linear-gradient(135deg, #e9e3ff 0%, #ecf7ff 55%, #d6f5e3 100%)",
+    dogMessage: "keep going! you got this ✨",
+    showStars: false,
+  },
+  evening: {
+    mood: "evening",
+    title: "Evening Release 🌙",
+    greeting: "Time to release today's album.",
+    accent: "#a58cf0",
+    accentSoft: "#e3d9ff",
+    gradient: "linear-gradient(135deg, #c9b8ff 0%, #d5c1ff 45%, #f0d0ff 100%)",
+    dogMessage: "sweet night, friend 🌙",
+    showStars: true,
+  },
+};
+
+export function completionPct(blocks: { status: BlockStatus }[]): number {
+  const tracked = blocks.length;
+  if (!tracked) return 0;
+  const score = blocks.reduce((s, b) => {
+    if (b.status === "done") return s + 1;
+    if (b.status === "half") return s + 0.5;
+    if (b.status === "partial") return s + 0.25;
+    return s;
+  }, 0);
+  return Math.round((score / tracked) * 100);
 }
 
 export function xpFor(status: BlockStatus, base: number): number {
