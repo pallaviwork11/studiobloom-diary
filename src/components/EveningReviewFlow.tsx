@@ -474,25 +474,42 @@ function Celebration({
   onGift: () => void;
   onClose: () => void;
 }) {
+  const [frameIdx, setFrameIdx] = useState(0);
+  const [msgIdx, setMsgIdx] = useState(0);
+  useEffect(() => {
+    const f = setInterval(() => setFrameIdx((i) => (i + 1) % DANCE_FRAMES.length), 700);
+    const m = setInterval(() => setMsgIdx((i) => (i + 1) % CHEER_MESSAGES.length), 2200);
+    return () => { clearInterval(f); clearInterval(m); };
+  }, []);
   return (
     <div className="relative z-30 mt-16 mb-8 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
-      <div className="relative mx-auto h-40 w-40">
-        <img
-          src={dancingDog}
-          alt="Dancing celebration puppy"
-          width={160}
-          height={160}
-          className="h-40 w-40 animate-dog-dance drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)]"
-        />
+      <div className="relative mx-auto h-44 w-44">
+        {DANCE_FRAMES.map((src, i) => (
+          <img
+            key={i}
+            src={src}
+            alt=""
+            aria-hidden={i !== frameIdx}
+            width={176}
+            height={176}
+            className={`absolute inset-0 h-44 w-44 animate-dog-dance drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)] transition-opacity duration-200 ${i === frameIdx ? "opacity-100" : "opacity-0"}`}
+          />
+        ))}
+        <span className="sr-only">Dancing celebration puppy</span>
         <span aria-hidden className="absolute -right-2 top-2 text-2xl animate-twinkle">✨</span>
         <span aria-hidden className="absolute -left-1 top-6 text-xl animate-twinkle" style={{ animationDelay: "0.6s" }}>🌸</span>
         <span aria-hidden className="absolute right-4 bottom-0 text-lg animate-twinkle" style={{ animationDelay: "1.1s" }}>🎉</span>
+        <span aria-hidden className="absolute -left-4 bottom-6 text-lg animate-twinkle" style={{ animationDelay: "1.6s" }}>💫</span>
       </div>
       <h2 className="mt-2 text-3xl font-bold text-[color:var(--color-magic)]">
         Album Released!
       </h2>
-      <p className="mt-1 text-sm font-semibold text-[color:var(--color-blush-deep)]">
-        So proud of you! 🎉
+      <p
+        key={msgIdx}
+        aria-live="polite"
+        className="mt-1 text-sm font-semibold text-[color:var(--color-blush-deep)] animate-hero-in"
+      >
+        {CHEER_MESSAGES[msgIdx]}
       </p>
 
       <div className="mt-5 grid grid-cols-3 gap-2">
