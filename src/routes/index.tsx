@@ -155,7 +155,17 @@ function Index() {
   useEffect(() => {
     const m = moodForHour(new Date().getHours());
     setMood(m);
-    if (m === "morning") setGiftOpen(true);
+    if (m === "morning") {
+      try {
+        const key = `bloom.gift.shown.${todayISO()}`;
+        if (!sessionStorage.getItem(key)) {
+          setGiftOpen(true);
+          sessionStorage.setItem(key, "1");
+        }
+      } catch {
+        setGiftOpen(true);
+      }
+    }
   }, []);
 
   const todayQ = useQuery({
