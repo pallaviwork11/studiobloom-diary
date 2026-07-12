@@ -12,7 +12,19 @@ import {
   xpFor,
 } from "@/lib/studio-bloom";
 import { ManifestationCard } from "@/components/ManifestationCard";
-import dancingDog from "@/assets/clay-dog-dancing.png";
+import dance1 from "@/assets/clay-dog-dance-1.png";
+import dance2 from "@/assets/clay-dog-dance-2.png";
+import dance3 from "@/assets/clay-dog-dance-3.png";
+import dance4 from "@/assets/clay-dog-dance-4.png";
+
+const DANCE_FRAMES = [dance1, dance2, dance3, dance4];
+const CHEER_MESSAGES = [
+  "So proud of you! 🎉",
+  "You did it! 🌟",
+  "Look at you go! 💃",
+  "What an album today! 💿",
+  "Rest now — you earned it 🌙",
+];
 
 interface Props {
   onClose: () => void;
