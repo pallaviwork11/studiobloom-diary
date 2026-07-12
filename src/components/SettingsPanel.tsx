@@ -109,6 +109,9 @@ function SignOutRow({ onDone }: { onDone: () => void }) {
       {busy ? "Signing out…" : "Sign out"}
     </button>
   );
+}
+
+
 
 function SoundRow() {
   const [on, setOn] = useState(false);
