@@ -102,19 +102,29 @@ export function PrimaryNav({ current, eveningUnlocked, onEveningClick }: Props) 
             }`;
 
             if (item.key === "evening") {
+              const locked = !eveningUnlocked;
               return (
                 <li key={item.key} className="flex-1">
                   <button
-                    onClick={onEveningClick}
+                    onClick={locked ? undefined : onEveningClick}
+                    disabled={locked}
+                    aria-disabled={locked}
                     aria-label={
-                      eveningUnlocked
-                        ? "Start evening release"
-                        : "Evening Release unlocks at 9 PM"
+                      locked
+                        ? "Evening Release — unlocks at 9 PM"
+                        : "Start evening release"
                     }
-                    className={`${cls} ${!eveningUnlocked ? "opacity-70" : ""}`}
+                    className={`${cls} ${
+                      locked ? "cursor-not-allowed opacity-60" : ""
+                    }`}
                   >
                     <item.Icon size={20} strokeWidth={2.2} />
                     <span>{label}</span>
+                    {locked && (
+                      <span className="text-[9px] font-medium normal-case opacity-75">
+                        unlocks 9 PM
+                      </span>
+                    )}
                   </button>
                 </li>
               );
