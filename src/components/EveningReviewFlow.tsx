@@ -91,7 +91,7 @@ export function EveningReviewFlow({ onClose }: Props) {
           .eq("is_tracked", true)
           .order("start_time", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
-        supabase.from("days").select("streak, completion_pct").eq("date", yIso).maybeSingle(),
+        supabase.from("days" as never).select("streak, completion_pct").eq("date", yIso).maybeSingle(),
       ]);
       if (cancelled) return;
       if (bErr) console.error("[EveningReview] blocks fetch failed", bErr);
