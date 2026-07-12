@@ -58,37 +58,6 @@ function Stars() {
 }
 
 
-function ManifestationCard({ onClose }: { onClose: () => void }) {
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[color:var(--color-magic)]/20 p-4 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-[28px] border border-white/70 bg-gradient-to-br from-white via-[color:var(--color-blush)] to-[color:var(--color-butter)] p-7 text-center shadow-[0_30px_60px_-20px_rgba(180,150,220,0.6)] animate-hero-in"
-      >
-        <div className="text-5xl animate-float-slow inline-block">🎁</div>
-        <h2 className="mt-3 text-2xl font-bold text-[color:var(--color-magic)]">
-          A little morning gift 🌷
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[color:var(--color-foreground)]">
-          Today, you plant a seed.
-          <br />
-          Water it with tiny wins.
-          <br />
-          Watch it <span className="font-bold text-[color:var(--color-blush-deep)]">bloom</span>. ✨
-        </p>
-        <button
-          onClick={onClose}
-          className="mt-6 min-h-[44px] w-full rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] active:scale-95"
-        >
-          ✨ Begin today's album
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function EveningReview({
   blocks,
