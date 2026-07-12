@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      affirmations: {
+        Row: {
+          category: string
+          created_at: string
+          emoji: string
+          id: string
+          text: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          emoji: string
+          id?: string
+          text: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          emoji?: string
+          id?: string
+          text?: string
+        }
+        Relationships: []
+      }
       blocks: {
         Row: {
           color: string
