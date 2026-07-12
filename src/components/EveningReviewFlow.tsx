@@ -12,7 +12,19 @@ import {
   xpFor,
 } from "@/lib/studio-bloom";
 import { ManifestationCard } from "@/components/ManifestationCard";
-import dancingDog from "@/assets/clay-dog-dancing.png";
+import dance1 from "@/assets/clay-dog-dance-1.png";
+import dance2 from "@/assets/clay-dog-dance-2.png";
+import dance3 from "@/assets/clay-dog-dance-3.png";
+import dance4 from "@/assets/clay-dog-dance-4.png";
+
+const DANCE_FRAMES = [dance1, dance2, dance3, dance4];
+const CHEER_MESSAGES = [
+  "So proud of you! 🎉",
+  "You did it! 🌟",
+  "Look at you go! 💃",
+  "What an album today! 💿",
+  "Rest now — you earned it 🌙",
+];
 
 interface Props {
   onClose: () => void;
@@ -33,10 +45,15 @@ const STATUS_BUTTONS: Array<{
 ];
 
 const MOOD_OPTIONS: Array<{ key: string; emoji: string; label: string }> = [
-  { key: "amazing", emoji: "😍", label: "Amazing" },
-  { key: "good", emoji: "🙂", label: "Good" },
-  { key: "meh", emoji: "😐", label: "Meh" },
-  { key: "tired", emoji: "😮‍💨", label: "Tired" },
+  { key: "amazing", emoji: "🤩", label: "Too good" },
+  { key: "proud", emoji: "🥹", label: "Proud" },
+  { key: "satisfied", emoji: "😌", label: "Satisfied" },
+  { key: "relieved", emoji: "😮‍💨", label: "Relieved" },
+  { key: "good", emoji: "😊", label: "Feeling good" },
+  { key: "okay", emoji: "😐", label: "Okay" },
+  { key: "accomplished", emoji: "💪", label: "Accomplished" },
+  { key: "tired", emoji: "🥱", label: "Tired" },
+  { key: "sleepy", emoji: "😴", label: "Sleepy" },
 ];
 
 function Petals() {
@@ -379,7 +396,7 @@ function ReflectScreen({
         <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--color-magic)]/70">
           Mood
         </div>
-        <div className="mt-2 grid grid-cols-4 gap-2">
+        <div className="mt-2 grid grid-cols-3 gap-2">
           {MOOD_OPTIONS.map((m) => {
             const active = mood === m.key;
             return (
@@ -389,14 +406,14 @@ function ReflectScreen({
                 onClick={() => setMood(m.key)}
                 aria-pressed={active}
                 aria-label={m.label}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2 text-[11px] font-bold transition active:scale-95 ${
+                className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2 text-[11px] font-bold leading-tight transition active:scale-95 ${
                   active
                     ? "border-[color:var(--color-blush-deep)] bg-gradient-to-br from-[color:var(--color-blush)] to-[color:var(--color-lilac)] text-[color:var(--color-magic)] shadow-md scale-[1.03]"
                     : "border-white/60 bg-white/80 text-[color:var(--color-muted-foreground)] hover:scale-[1.02]"
                 }`}
               >
                 <span className="text-2xl leading-none">{m.emoji}</span>
-                <span>{m.label}</span>
+                <span className="text-center">{m.label}</span>
               </button>
             );
           })}
@@ -457,25 +474,42 @@ function Celebration({
   onGift: () => void;
   onClose: () => void;
 }) {
+  const [frameIdx, setFrameIdx] = useState(0);
+  const [msgIdx, setMsgIdx] = useState(0);
+  useEffect(() => {
+    const f = setInterval(() => setFrameIdx((i) => (i + 1) % DANCE_FRAMES.length), 700);
+    const m = setInterval(() => setMsgIdx((i) => (i + 1) % CHEER_MESSAGES.length), 2200);
+    return () => { clearInterval(f); clearInterval(m); };
+  }, []);
   return (
     <div className="relative z-30 mt-16 mb-8 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
-      <div className="relative mx-auto h-40 w-40">
-        <img
-          src={dancingDog}
-          alt="Dancing celebration puppy"
-          width={160}
-          height={160}
-          className="h-40 w-40 animate-dog-dance drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)]"
-        />
+      <div className="relative mx-auto h-44 w-44">
+        {DANCE_FRAMES.map((src, i) => (
+          <img
+            key={i}
+            src={src}
+            alt=""
+            aria-hidden={i !== frameIdx}
+            width={176}
+            height={176}
+            className={`absolute inset-0 h-44 w-44 animate-dog-dance drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)] transition-opacity duration-200 ${i === frameIdx ? "opacity-100" : "opacity-0"}`}
+          />
+        ))}
+        <span className="sr-only">Dancing celebration puppy</span>
         <span aria-hidden className="absolute -right-2 top-2 text-2xl animate-twinkle">✨</span>
         <span aria-hidden className="absolute -left-1 top-6 text-xl animate-twinkle" style={{ animationDelay: "0.6s" }}>🌸</span>
         <span aria-hidden className="absolute right-4 bottom-0 text-lg animate-twinkle" style={{ animationDelay: "1.1s" }}>🎉</span>
+        <span aria-hidden className="absolute -left-4 bottom-6 text-lg animate-twinkle" style={{ animationDelay: "1.6s" }}>💫</span>
       </div>
       <h2 className="mt-2 text-3xl font-bold text-[color:var(--color-magic)]">
         Album Released!
       </h2>
-      <p className="mt-1 text-sm font-semibold text-[color:var(--color-blush-deep)]">
-        So proud of you! 🎉
+      <p
+        key={msgIdx}
+        aria-live="polite"
+        className="mt-1 text-sm font-semibold text-[color:var(--color-blush-deep)] animate-hero-in"
+      >
+        {CHEER_MESSAGES[msgIdx]}
       </p>
 
       <div className="mt-5 grid grid-cols-3 gap-2">
