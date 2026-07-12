@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { Settings, X } from "lucide-react";
+import { Settings, X, LogOut } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const MOTION_KEY = "bloom.reduced-motion";
 
