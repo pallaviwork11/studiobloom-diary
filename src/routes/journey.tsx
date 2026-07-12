@@ -230,25 +230,55 @@ function JourneyPage() {
                 const pct = row?.completion_pct ?? 0;
                 const isToday = iso === today;
                 const isFuture = iso > today;
+                const isBeforeStart = iso < TRACKING_START;
+                const hasData = !!row;
                 const [, , d] = iso.split("-").map(Number);
+
+                // Non-interactive cells: before tracking started, or future.
+                if (isBeforeStart || isFuture) {
+                  return (
+                    <div
+                      key={iso}
+                      aria-label={`${prettyDate(iso)} — ${isBeforeStart ? "before tracking started" : "future"}`}
+                      className="flex aspect-square items-center justify-center rounded-lg text-[11px] font-bold text-[color:var(--color-muted-foreground)]/60 sm:rounded-xl sm:text-xs"
+                      style={{ background: "rgba(230, 226, 240, 0.28)" }}
+                    >
+                      {d}
+                    </div>
+                  );
+                }
+
+                // Empty (no album yet) — soft outlined circle-ish cell with date visible.
+                if (!hasData) {
+                  return (
+                    <div
+                      key={iso}
+                      aria-label={`${prettyDate(iso)} — no album yet`}
+                      className={`flex aspect-square items-center justify-center rounded-lg border border-white/70 bg-white/50 text-[11px] font-bold text-[color:var(--color-magic)]/70 sm:rounded-xl sm:text-xs ${
+                        isToday ? "ring-2 ring-[color:var(--color-magic)] ring-offset-1 ring-offset-transparent" : ""
+                      }`}
+                    >
+                      {d}
+                    </div>
+                  );
+                }
+
+                // Released day — tinted, tappable.
                 return (
                   <Popover key={iso}>
                     <PopoverTrigger asChild>
                       <button
-                        aria-label={`${prettyDate(iso)} — ${isFuture ? "future" : `${pct}% complete${row ? `, ${row.xp_total} XP` : ""}`}`}
-                        className={`aspect-square rounded-lg text-[10px] font-bold sm:text-xs sm:rounded-xl shadow-sm transition hover:scale-105 ${
+                        aria-label={`${prettyDate(iso)} — ${pct}% complete, ${row.xp_total} XP`}
+                        className={`aspect-square rounded-lg text-[10px] font-bold shadow-sm transition hover:scale-105 sm:rounded-xl sm:text-xs ${
                           isToday ? "ring-2 ring-[color:var(--color-magic)] ring-offset-1 ring-offset-transparent" : ""
-                        } ${isFuture ? "cursor-default opacity-50" : ""}`}
-                        style={{ background: heatColor(pct, isFuture), color: "var(--color-magic)" }}
-                        disabled={isFuture}
+                        }`}
+                        style={{ background: heatColor(pct), color: "var(--color-magic)" }}
                       >
                         <div className="flex h-full flex-col items-center justify-center">
                           <span className="leading-none">{d}</span>
-                          {row && !isFuture && (
-                            <span className="mt-0.5 text-[8px] opacity-80 sm:text-[9px]">
-                              {pct}%
-                            </span>
-                          )}
+                          <span className="mt-0.5 text-[8px] opacity-80 sm:text-[9px]">
+                            {pct}%
+                          </span>
                         </div>
                       </button>
                     </PopoverTrigger>
@@ -261,17 +291,34 @@ function JourneyPage() {
             </div>
 
             {/* Legend */}
-            <div className="mt-6 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[color:var(--color-muted-foreground)]">
-              <span>Less</span>
-              {[0, 25, 50, 75, 100].map((v) => (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[10px] font-bold uppercase tracking-widest text-[color:var(--color-muted-foreground)]">
+              <span className="flex items-center gap-1.5">
                 <span
-                  key={v}
-                  className="h-4 w-6 rounded-md shadow-sm"
-                  style={{ background: heatColor(v) }}
                   aria-hidden
+                  className="h-4 w-4 rounded-md border border-white/70 bg-white/60"
                 />
-              ))}
-              <span>More</span>
+                Empty
+              </span>
+              <span className="flex items-center gap-1">
+                <span>Low</span>
+                {[10, 40, 70, 100].map((v) => (
+                  <span
+                    key={v}
+                    className="h-4 w-5 rounded-md shadow-sm"
+                    style={{ background: heatColor(v) }}
+                    aria-hidden
+                  />
+                ))}
+                <span>High</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="h-4 w-4 rounded-md"
+                  style={{ background: "rgba(230, 226, 240, 0.28)" }}
+                />
+                Off-journey
+              </span>
             </div>
           </section>
 
