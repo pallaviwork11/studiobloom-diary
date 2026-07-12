@@ -45,10 +45,15 @@ const STATUS_BUTTONS: Array<{
 ];
 
 const MOOD_OPTIONS: Array<{ key: string; emoji: string; label: string }> = [
-  { key: "amazing", emoji: "😍", label: "Amazing" },
-  { key: "good", emoji: "🙂", label: "Good" },
-  { key: "meh", emoji: "😐", label: "Meh" },
-  { key: "tired", emoji: "😮‍💨", label: "Tired" },
+  { key: "amazing", emoji: "🤩", label: "Too good" },
+  { key: "proud", emoji: "🥹", label: "Proud" },
+  { key: "satisfied", emoji: "😌", label: "Satisfied" },
+  { key: "relieved", emoji: "😮‍💨", label: "Relieved" },
+  { key: "good", emoji: "😊", label: "Feeling good" },
+  { key: "okay", emoji: "😐", label: "Okay" },
+  { key: "accomplished", emoji: "💪", label: "Accomplished" },
+  { key: "tired", emoji: "🥱", label: "Tired" },
+  { key: "sleepy", emoji: "😴", label: "Sleepy" },
 ];
 
 function Petals() {
