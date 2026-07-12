@@ -91,7 +91,9 @@ export type Database = {
           completion_pct: number
           created_at: string
           date: string
+          mood: string | null
           note: string | null
+          reflection: string | null
           released: boolean
           streak: number
           updated_at: string
@@ -102,7 +104,9 @@ export type Database = {
           completion_pct?: number
           created_at?: string
           date: string
+          mood?: string | null
           note?: string | null
+          reflection?: string | null
           released?: boolean
           streak?: number
           updated_at?: string
@@ -113,7 +117,9 @@ export type Database = {
           completion_pct?: number
           created_at?: string
           date?: string
+          mood?: string | null
           note?: string | null
+          reflection?: string | null
           released?: boolean
           streak?: number
           updated_at?: string

@@ -12,10 +12,13 @@ import {
   xpFor,
 } from "@/lib/studio-bloom";
 import { ManifestationCard } from "@/components/ManifestationCard";
+import dancingDog from "@/assets/clay-dog-dancing.png";
 
 interface Props {
   onClose: () => void;
 }
+
+type Phase = "loading" | "empty" | "stepping" | "reflect" | "finished";
 
 const STATUS_BUTTONS: Array<{
   key: BlockStatus;
@@ -27,6 +30,13 @@ const STATUS_BUTTONS: Array<{
   { key: "half", label: "50%", emoji: "🌗", bg: "linear-gradient(135deg,#e9e3ff,#c9b8ff)" },
   { key: "partial", label: "Partial", emoji: "🟡", bg: "linear-gradient(135deg,#fff2c2,#ffd88a)" },
   { key: "skip", label: "Skip", emoji: "⏭️", bg: "linear-gradient(135deg,#ffe3f1,#ff9dc6)" },
+];
+
+const MOOD_OPTIONS: Array<{ key: string; emoji: string; label: string }> = [
+  { key: "amazing", emoji: "😍", label: "Amazing" },
+  { key: "good", emoji: "🙂", label: "Good" },
+  { key: "meh", emoji: "😐", label: "Meh" },
+  { key: "tired", emoji: "😮‍💨", label: "Tired" },
 ];
 
 function Petals() {
@@ -71,16 +81,18 @@ export function EveningReviewFlow({ onClose }: Props) {
   const qc = useQueryClient();
   const targetDate = useMemo(() => reviewTargetDate(new Date()), []);
   const [blocks, setBlocks] = useState<Block[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const [alreadyRecorded, setAlreadyRecorded] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
   const [stepKey, setStepKey] = useState(0);
-  const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const [prevStreak, setPrevStreak] = useState(0);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [mood, setMood] = useState<string | null>(null);
+  const [reflection, setReflection] = useState("");
   const savedRef = useRef(false);
 
-  // Load tracked blocks for the attributed date + yesterday's streak.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -98,36 +110,43 @@ export function EveningReviewFlow({ onClose }: Props) {
       if (cancelled) return;
       if (bErr) console.error("[EveningReview] blocks fetch failed", bErr);
       if (yErr) console.error("[EveningReview] previous day fetch failed", yErr);
-      setBlocks((bData ?? []) as Block[]);
+      const list = (bData ?? []) as Block[];
+      setBlocks(list);
       setPrevStreak((yData as { streak?: number } | null)?.streak ?? 0);
-      setLoading(false);
+      const pending = list.filter((b) => b.status === "pending");
+      setPendingIds(pending.map((b) => b.id));
+      setAlreadyRecorded(list.length - pending.length);
+      if (list.length === 0) setPhase("empty");
+      else if (pending.length === 0) setPhase("reflect");
+      else setPhase("stepping");
     })();
     return () => { cancelled = true; };
   }, [targetDate]);
 
-  const total = blocks?.length ?? 0;
-  const current = blocks && stepIdx < total ? blocks[stepIdx] : null;
+  const pendingBlocks = useMemo(
+    () => (blocks ?? []).filter((b) => pendingIds.includes(b.id)),
+    [blocks, pendingIds],
+  );
+  const total = pendingBlocks.length;
+  const current = phase === "stepping" && stepIdx < total ? pendingBlocks[stepIdx] : null;
 
   async function pick(status: BlockStatus) {
     if (!current) return;
-    // Optimistic update
-    setBlocks((prev) => prev?.map((b) => (b.id === current.id ? { ...b, status } : b)) ?? prev);
+    const id = current.id;
+    setBlocks((prev) => prev?.map((b) => (b.id === id ? { ...b, status } : b)) ?? prev);
     supabase
       .from("blocks")
       .update({ status })
-      .eq("id", current.id)
+      .eq("id", id)
       .then(({ error }) => { if (error) console.error("[EveningReview] status save failed", error); });
-    // Slide to next
     if (stepIdx + 1 < total) {
       setStepIdx((i) => i + 1);
       setStepKey((k) => k + 1);
     } else {
-      // brief pause then finish
-      setTimeout(() => setFinished(true), 250);
+      setTimeout(() => setPhase("reflect"), 250);
     }
   }
 
-  // Compute stats from current blocks after all steps have been chosen.
   const stats = useMemo(() => {
     const list = blocks ?? [];
     const xp = list.reduce((s, b) => s + xpFor(b.status, b.xp), 0);
@@ -138,15 +157,11 @@ export function EveningReviewFlow({ onClose }: Props) {
     return { xp, pct, doneCount, streak, note };
   }, [blocks, prevStreak]);
 
-  // Confetti + save on celebration mount
   useEffect(() => {
-    if (!finished || savedRef.current) return;
+    if (phase !== "finished" || savedRef.current) return;
     savedRef.current = true;
     setSaving(true);
-
-    // Confetti burst in pastel colors (respects reduced motion).
     celebrateAlbumRelease();
-
     (async () => {
       const { error } = await supabase.from("days" as never).upsert({
         date: targetDate,
@@ -155,6 +170,8 @@ export function EveningReviewFlow({ onClose }: Props) {
         completion_pct: stats.pct,
         streak: stats.streak,
         note: stats.note,
+        mood,
+        reflection: reflection.trim() || null,
       } as never, { onConflict: "user_id,date" } as never);
       if (error) console.error("[EveningReview] day upsert failed", error);
       qc.invalidateQueries({ queryKey: ["streak"] });
@@ -162,12 +179,11 @@ export function EveningReviewFlow({ onClose }: Props) {
       qc.invalidateQueries({ queryKey: ["blocks", targetDate] });
       setSaving(false);
     })();
-  }, [finished, stats, targetDate, qc]);
+  }, [phase, stats, targetDate, qc, mood, reflection]);
 
-  // -------- render --------
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-[color:var(--color-magic)]/40 backdrop-blur-md">
-      {finished && <Petals />}
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-[color:var(--color-magic)]/40 backdrop-blur-md overflow-y-auto">
+      {phase === "finished" && <Petals />}
       <div className="relative flex w-full max-w-lg flex-col p-4 sm:p-6">
         <button
           onClick={onClose}
@@ -177,14 +193,16 @@ export function EveningReviewFlow({ onClose }: Props) {
           ✕
         </button>
 
-        {loading ? (
+        {phase === "loading" && (
           <div className="mt-24 rounded-[28px] bg-white/85 p-8 text-center shadow-[var(--shadow-soft)]">
             <div className="text-4xl animate-float-slow inline-block">🌙</div>
             <p className="mt-3 text-[color:var(--color-muted-foreground)]">
               Gathering tonight's album…
             </p>
           </div>
-        ) : total === 0 ? (
+        )}
+
+        {phase === "empty" && (
           <div className="mt-24 rounded-[28px] bg-white/90 p-8 text-center shadow-[var(--shadow-soft)]">
             <div className="text-5xl">🌸</div>
             <h2 className="mt-3 text-xl font-bold text-[color:var(--color-magic)]">
@@ -200,24 +218,53 @@ export function EveningReviewFlow({ onClose }: Props) {
               Sweet dreams 🌙
             </button>
           </div>
-        ) : finished ? (
+        )}
+
+        {phase === "stepping" && current && (
+          <StepScreen
+            current={current}
+            stepIdx={stepIdx}
+            total={total}
+            stepKey={stepKey}
+            alreadyRecorded={alreadyRecorded}
+            onPick={pick}
+          />
+        )}
+
+        {phase === "reflect" && (
+          <ReflectScreen
+            alreadyRecorded={alreadyRecorded}
+            pendingCount={total}
+            mood={mood}
+            setMood={setMood}
+            reflection={reflection}
+            setReflection={setReflection}
+            onContinue={() => setPhase("finished")}
+          />
+        )}
+
+        {phase === "finished" && (
           <Celebration
             stats={stats}
+            mood={mood}
+            reflection={reflection}
             saving={saving}
             onGift={() => setGiftOpen(true)}
             onClose={onClose}
           />
-        ) : (
-          <StepScreen
-            current={current!}
-            stepIdx={stepIdx}
-            total={total}
-            stepKey={stepKey}
-            onPick={pick}
-          />
         )}
       </div>
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
+    </div>
+  );
+}
+
+function AlreadyRecordedPill({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <div className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-semibold text-[color:var(--color-magic)] shadow-sm">
+      <span>already recorded: {count} {count === 1 ? "track" : "tracks"}</span>
+      <span aria-hidden>✓</span>
     </div>
   );
 }
@@ -227,17 +274,18 @@ function StepScreen({
   stepIdx,
   total,
   stepKey,
+  alreadyRecorded,
   onPick,
 }: {
   current: Block;
   stepIdx: number;
   total: number;
   stepKey: number;
+  alreadyRecorded: number;
   onPick: (s: BlockStatus) => void;
 }) {
   return (
     <div className="mt-12 flex flex-1 flex-col">
-      {/* dots */}
       <div className="flex justify-center gap-2" aria-label={`step ${stepIdx + 1} of ${total}`}>
         {Array.from({ length: total }).map((_, i) => (
           <span
@@ -253,7 +301,10 @@ function StepScreen({
         ))}
       </div>
       <div className="mt-2 text-center text-[11px] font-bold uppercase tracking-widest text-white/85">
-        Track {stepIdx + 1} of {total}
+        Track {stepIdx + 1} of {total} still pending
+      </div>
+      <div className="text-center">
+        <AlreadyRecordedPill count={alreadyRecorded} />
       </div>
 
       <div
@@ -287,38 +338,144 @@ function StepScreen({
       </div>
 
       <p className="mt-6 text-center text-xs italic text-white/85">
-        A gentle pass through tonight's tracks 🌙
+        Only stepping through what's still pending 🌙
       </p>
     </div>
   );
 }
 
+function ReflectScreen({
+  alreadyRecorded,
+  pendingCount,
+  mood,
+  setMood,
+  reflection,
+  setReflection,
+  onContinue,
+}: {
+  alreadyRecorded: number;
+  pendingCount: number;
+  mood: string | null;
+  setMood: (m: string) => void;
+  reflection: string;
+  setReflection: (v: string) => void;
+  onContinue: () => void;
+}) {
+  const skippedAll = pendingCount === 0 && alreadyRecorded > 0;
+  return (
+    <div className="mt-16 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
+      <div className="text-4xl">🌷</div>
+      <h2 className="mt-3 text-2xl font-bold text-[color:var(--color-magic)]">
+        A gentle reflection
+      </h2>
+      <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
+        {skippedAll
+          ? "All tracks already recorded — just how are you feeling?"
+          : "Before we release the album — how are you feeling?"}
+      </p>
+      <AlreadyRecordedPill count={alreadyRecorded} />
+
+      <div className="mt-5 text-left">
+        <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--color-magic)]/70">
+          Mood
+        </div>
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {MOOD_OPTIONS.map((m) => {
+            const active = mood === m.key;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => setMood(m.key)}
+                aria-pressed={active}
+                aria-label={m.label}
+                className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2 text-[11px] font-bold transition active:scale-95 ${
+                  active
+                    ? "border-[color:var(--color-blush-deep)] bg-gradient-to-br from-[color:var(--color-blush)] to-[color:var(--color-lilac)] text-[color:var(--color-magic)] shadow-md scale-[1.03]"
+                    : "border-white/60 bg-white/80 text-[color:var(--color-muted-foreground)] hover:scale-[1.02]"
+                }`}
+              >
+                <span className="text-2xl leading-none">{m.emoji}</span>
+                <span>{m.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-5 text-left">
+        <label
+          htmlFor="reflection-input"
+          className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--color-magic)]/70"
+        >
+          Anything you're proud of today? <span className="normal-case font-normal text-[color:var(--color-muted-foreground)]">(optional)</span>
+        </label>
+        <input
+          id="reflection-input"
+          type="text"
+          value={reflection}
+          onChange={(e) => setReflection(e.target.value.slice(0, 140))}
+          placeholder="One small win…"
+          className="mt-2 w-full rounded-2xl border border-white/70 bg-white px-4 py-3 text-sm text-[color:var(--color-foreground)] shadow-inner placeholder:text-[color:var(--color-muted-foreground)]/70 focus:border-[color:var(--color-blush-deep)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-blush-deep)]/30"
+          maxLength={140}
+        />
+      </div>
+
+      <button
+        onClick={onContinue}
+        disabled={!mood}
+        className="mt-6 min-h-[48px] w-full rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Release the album ✨
+      </button>
+      <p className="mt-3 text-[11px] text-[color:var(--color-muted-foreground)]">
+        Saved warmly to tonight's report.
+      </p>
+    </div>
+  );
+}
+
+function moodEmoji(key: string | null) {
+  return MOOD_OPTIONS.find((m) => m.key === key)?.emoji ?? "🌙";
+}
+function moodLabel(key: string | null) {
+  return MOOD_OPTIONS.find((m) => m.key === key)?.label ?? "";
+}
+
 function Celebration({
   stats,
+  mood,
+  reflection,
   saving,
   onGift,
   onClose,
 }: {
   stats: { xp: number; pct: number; doneCount: number; streak: number; note: string };
+  mood: string | null;
+  reflection: string;
   saving: boolean;
   onGift: () => void;
   onClose: () => void;
 }) {
   return (
-    <div className="relative z-30 mt-16 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
-      <img
-        src={new URL("../assets/clay-album.png", import.meta.url).href}
-        alt=""
-        aria-hidden
-        width={128}
-        height={128}
-        className="inline-block h-32 w-32 animate-float-slow drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)]"
-      />
-      <h2 className="mt-3 text-3xl font-bold text-[color:var(--color-magic)]">
+    <div className="relative z-30 mt-16 mb-8 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
+      <div className="relative mx-auto h-40 w-40">
+        <img
+          src={dancingDog}
+          alt="Dancing celebration puppy"
+          width={160}
+          height={160}
+          className="h-40 w-40 animate-dog-dance drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)]"
+        />
+        <span aria-hidden className="absolute -right-2 top-2 text-2xl animate-twinkle">✨</span>
+        <span aria-hidden className="absolute -left-1 top-6 text-xl animate-twinkle" style={{ animationDelay: "0.6s" }}>🌸</span>
+        <span aria-hidden className="absolute right-4 bottom-0 text-lg animate-twinkle" style={{ animationDelay: "1.1s" }}>🎉</span>
+      </div>
+      <h2 className="mt-2 text-3xl font-bold text-[color:var(--color-magic)]">
         Album Released!
       </h2>
-      <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
-        Tonight's tracks are pressed and stored. ✨
+      <p className="mt-1 text-sm font-semibold text-[color:var(--color-blush-deep)]">
+        So proud of you! 🎉
       </p>
 
       <div className="mt-5 grid grid-cols-3 gap-2">
@@ -326,6 +483,25 @@ function Celebration({
         <Stat label="Complete" value={`${stats.pct}%`} bg="linear-gradient(135deg,#e9e3ff,#c9b8ff)" />
         <Stat label="Streak" value={`🌸 ${stats.streak}`} bg="linear-gradient(135deg,#ffe3f1,#ff9dc6)" />
       </div>
+
+      {(mood || reflection.trim()) && (
+        <div className="mt-5 rounded-2xl border border-white/70 bg-gradient-to-br from-[color:var(--color-blush)]/60 to-[color:var(--color-lilac)]/60 p-4 text-left shadow-inner">
+          <div className="text-[10px] font-bold uppercase tracking-widest text-[color:var(--color-magic)]/70">
+            Tonight's reflection
+          </div>
+          {mood && (
+            <div className="mt-1 flex items-center gap-2 text-sm text-[color:var(--color-magic)]">
+              <span className="text-xl leading-none">{moodEmoji(mood)}</span>
+              <span className="font-semibold">Feeling {moodLabel(mood).toLowerCase()}</span>
+            </div>
+          )}
+          {reflection.trim() && (
+            <p className="mt-2 font-warm-serif text-[15px] leading-snug text-[color:var(--color-foreground)]">
+              “{reflection.trim()}”
+            </p>
+          )}
+        </div>
+      )}
 
       <p className="mt-5 font-warm-serif text-[17px] leading-[1.55] text-[color:var(--color-foreground)]">
         {stats.note}
