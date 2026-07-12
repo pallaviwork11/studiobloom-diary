@@ -239,7 +239,7 @@ function Index() {
                 </div>
               )}
 
-              <div>
+              <div className="flex justify-center">
                 <button
                   onClick={() => setDialogOpen(true)}
                   aria-label="Add a new track"
@@ -249,19 +249,20 @@ function Index() {
                 </button>
               </div>
 
-              <section className="space-y-4">
-                <div className="flex justify-center">
+              <section className="rounded-[24px] border border-white/70 bg-white/40 p-5 shadow-[var(--shadow-soft)] backdrop-blur sm:p-6">
+                <div className="flex justify-center pb-5">
                   <img
                     src={heroFlower}
                     alt=""
                     aria-hidden
-                    width={104}
-                    height={104}
+                    width={96}
+                    height={96}
                     loading="lazy"
                     className="animate-float-slow drop-shadow-[0_10px_20px_rgba(180,150,220,0.28)]"
-                    style={{ width: 104, height: 104 }}
+                    style={{ width: 96, height: 96 }}
                   />
                 </div>
+
                 {todayQ.isLoading && (
                   <div className="space-y-4">
                     {[0, 1, 2].map((i) => (
@@ -278,17 +279,8 @@ function Index() {
                   </div>
                 )}
                 {!todayQ.isLoading && blocks.length === 0 && (
-                  <div className="rounded-[24px] border border-white/70 bg-white/70 p-10 text-center shadow-[var(--shadow-soft)] backdrop-blur">
-                    <img
-                      src={heroFlower}
-                      alt=""
-                      width={140}
-                      height={140}
-                      loading="lazy"
-                      className="mx-auto animate-float-slow drop-shadow-[0_14px_22px_rgba(180,150,220,0.32)]"
-                      style={{ width: 140, height: 140 }}
-                    />
-                    <h2 className="mt-4 text-xl font-bold text-[color:var(--color-magic)]">
+                  <div className="py-6 text-center">
+                    <h2 className="text-xl font-bold text-[color:var(--color-magic)]">
                       A fresh, empty album
                     </h2>
                     <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
@@ -297,14 +289,16 @@ function Index() {
                   </div>
                 )}
 
-                {blocks.map((b) => (
-                  <TrackCard
-                    key={b.id}
-                    block={b}
-                    onStatus={(status) => setStatus.mutate({ id: b.id, status })}
-                    onDelete={() => deleteTrack.mutate(b.id)}
-                  />
-                ))}
+                <div className="space-y-4">
+                  {blocks.map((b) => (
+                    <TrackCard
+                      key={b.id}
+                      block={b}
+                      onStatus={(status) => setStatus.mutate({ id: b.id, status })}
+                      onDelete={() => deleteTrack.mutate(b.id)}
+                    />
+                  ))}
+                </div>
               </section>
 
               <footer className="pt-4 text-xs text-[color:var(--color-muted-foreground)]">
