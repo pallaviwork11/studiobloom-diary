@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { celebrateAlbumRelease } from "@/lib/confetti";
 import { supabase } from "@/integrations/supabase/client";
 import {
   type Block,
@@ -142,16 +142,8 @@ export function EveningReviewFlow({ onClose }: Props) {
     savedRef.current = true;
     setSaving(true);
 
-    // Confetti burst in pastel colors (respect reduced motion)
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce) {
-      const colors = ["#ffc4dc", "#c9b8ff", "#ffd88a", "#d6f5e3", "#fff2c2"];
-      confetti({ particleCount: 90, spread: 80, origin: { y: 0.35 }, colors });
-      setTimeout(() => confetti({ particleCount: 60, spread: 120, angle: 60, origin: { x: 0, y: 0.5 }, colors }), 220);
-      setTimeout(() => confetti({ particleCount: 60, spread: 120, angle: 120, origin: { x: 1, y: 0.5 }, colors }), 380);
-    }
+    // Confetti burst in pastel colors (respects reduced motion).
+    celebrateAlbumRelease();
 
     (async () => {
       const { error } = await supabase.from("days" as never).upsert({

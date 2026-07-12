@@ -186,6 +186,23 @@
 .animate-petal-fall { animation: petal-fall linear forwards; }
 .animate-slide-in-r { animation: slide-in-r 350ms cubic-bezier(0.4, 0, 0.2, 1) both; }
 
+@keyframes welcome-pop {
+  0% { opacity: 0; transform: translate(-50%, -8px) scale(0.9); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+  25% { transform: translate(-50%, 0) scale(1); }
+  85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) scale(0.98); }
+}
+.animate-welcome-pop { animation: welcome-pop 3.8s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 18px 3px rgba(255, 196, 220, 0.4); }
+  50% { box-shadow: 0 0 26px 6px rgba(255, 196, 220, 0.65); }
+}
+
+/* When the tab is hidden or reduced motion is on, pause the decor layer. */
+.decor-layer[data-paused="true"] > * { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-medium,
@@ -193,7 +210,8 @@
   .animate-shimmer-pulse,
   .animate-shimmer-sweep,
   .animate-float-particle,
-  .animate-glow {
+  .animate-glow,
+  .animate-welcome-pop {
     animation: none !important;
   }
   .animate-wand-sweep,

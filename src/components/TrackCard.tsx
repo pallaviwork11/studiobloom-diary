@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Block, BlockStatus } from "@/lib/studio-bloom";
 import { colorHex, colorRing, xpFor } from "@/lib/studio-bloom";
+import { celebrateTrackDone } from "@/lib/confetti";
 
 const STATUS_BUTTONS: { key: BlockStatus; emoji: string; label: string }[] = [
   { key: "done", emoji: "✅", label: "Done" },
@@ -19,14 +20,28 @@ export function TrackCard({
   onDelete: () => void;
 }) {
   const [sparkKey, setSparkKey] = useState(0);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const bg = colorHex(block.color);
   const ring = colorRing(block.color);
   const isDone = block.status === "done";
+  const wasDone = block.status === "done";
   const isSet = block.status !== "pending";
 
   const handleClick = (s: BlockStatus) => {
     onStatus(s);
-    if (s === "done") setSparkKey((k) => k + 1);
+    if (s === "done" && !wasDone) {
+      setSparkKey((k) => k + 1);
+      const el = rootRef.current;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        celebrateTrackDone({
+          x: (r.left + r.width / 2) / window.innerWidth,
+          y: (r.top + r.height / 2) / window.innerHeight,
+        });
+      } else {
+        celebrateTrackDone();
+      }
+    }
   };
 
   const timeRange =
@@ -36,6 +51,7 @@ export function TrackCard({
 
   return (
     <div
+      ref={rootRef}
       className={`group relative overflow-hidden rounded-[24px] border border-white/70 p-5 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-10px_rgba(180,150,220,0.5)] ${
         isDone ? "animate-glow" : ""
       } ${isSet && !isDone ? "opacity-90" : ""}`}
