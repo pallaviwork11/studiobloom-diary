@@ -1,0 +1,253 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export interface Affirmation {
+  id: string;
+  text: string;
+  emoji: string;
+  category: string;
+}
+
+const RIBBONS = [
+  "🎁 The universe sent you a gift",
+  "✨ It's coming to you now",
+];
+
+function pickRibbon() {
+  return RIBBONS[Math.floor(Math.random() * RIBBONS.length)];
+}
+
+function pickRandom(list: Affirmation[], notId?: string): Affirmation | null {
+  if (!list.length) return null;
+  if (list.length === 1) return list[0];
+  const pool = notId ? list.filter((a) => a.id !== notId) : list;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function Particles() {
+  const parts = useMemo(
+    () =>
+      Array.from({ length: 14 }).map((_, i) => ({
+        left: `${8 + Math.random() * 84}%`,
+        top: `${20 + Math.random() * 70}%`,
+        drift: `${-20 + Math.random() * 40}px`,
+        delay: `${Math.random() * 2.5}s`,
+        size: 8 + Math.random() * 10,
+        glyph: ["✦", "✧", "✨", "·"][i % 4],
+      })),
+    [],
+  );
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px]">
+      {parts.map((p, i) => (
+        <span
+          key={i}
+          className="absolute animate-float-particle text-[color:var(--color-blush-deep)]/70"
+          style={{
+            left: p.left,
+            top: p.top,
+            fontSize: p.size,
+            animationDelay: p.delay,
+            // @ts-expect-error CSS var
+            "--drift": p.drift,
+          }}
+        >
+          {p.glyph}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function SparkleBurst({ triggerKey }: { triggerKey: number }) {
+  const rays = 10;
+  return (
+    <div
+      key={triggerKey}
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 top-[110px] -translate-x-1/2 -translate-y-1/2"
+      style={{ width: 220, height: 220 }}
+    >
+      {Array.from({ length: rays }).map((_, i) => (
+        <span
+          key={i}
+          className="absolute left-1/2 top-1/2 animate-sparkle-burst text-2xl"
+          style={{
+            transform: `translate(-50%, -50%) rotate(${(i / rays) * 360}deg) translateY(-70px)`,
+            color: i % 2 === 0 ? "#ff9dc6" : "#c9b8ff",
+            animationDelay: `${i * 30}ms`,
+          }}
+        >
+          ✦
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function ManifestationCard({ onClose }: { onClose: () => void }) {
+  const [affirmations, setAffirmations] = useState<Affirmation[]>([]);
+  const [current, setCurrent] = useState<Affirmation | null>(null);
+  const [ribbon, setRibbon] = useState<string>(RIBBONS[0]);
+  const [burstKey, setBurstKey] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const prevId = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("affirmations" as never)
+        .select("id, text, emoji, category");
+      if (cancelled) return;
+      if (!error && data) {
+        const list = data as unknown as Affirmation[];
+        setAffirmations(list);
+        const first = pickRandom(list);
+        setCurrent(first);
+        setRibbon(pickRibbon());
+        prevId.current = first?.id;
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function another() {
+    const next = pickRandom(affirmations, prevId.current ?? current?.id);
+    if (next) {
+      setCurrent(next);
+      prevId.current = next.id;
+      setRibbon(pickRibbon());
+      setBurstKey((k) => k + 1);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-magic)]/25 p-4 backdrop-blur-sm"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="A gift from the universe"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-sm animate-gift-in rounded-[24px] p-[2px]"
+        style={{
+          background: "linear-gradient(135deg, #ff9dc6 0%, #ffd9c2 40%, #c9b8ff 100%)",
+          boxShadow: "0 30px 70px -18px rgba(255, 157, 198, 0.55), 0 0 40px rgba(201, 184, 255, 0.35)",
+        }}
+      >
+        <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[color:var(--color-cream)] via-white to-[color:var(--color-blush)] px-6 pb-7 pt-6">
+          <Particles />
+          <SparkleBurst triggerKey={burstKey} />
+
+          {/* Close */}
+          <button
+            onClick={onClose}
+            aria-label="Close gift"
+            className="absolute right-3 top-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/70 text-[color:var(--color-magic)] shadow-sm transition hover:scale-105 active:scale-95"
+          >
+            ✕
+          </button>
+
+          {/* Ribbon */}
+          <div className="relative z-10 mx-auto flex w-fit items-center justify-center">
+            <span
+              className="rounded-full bg-gradient-to-r from-[color:var(--color-blush-deep)] via-[color:var(--color-lilac-deep)] to-[color:var(--color-peach)] px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-white shadow-md"
+            >
+              {ribbon}
+            </span>
+          </div>
+
+          {/* Emoji clipart */}
+          <div className="relative z-10 mt-5 flex justify-center">
+            <div
+              className="flex h-32 w-32 items-center justify-center rounded-full bg-white/80 shadow-[0_10px_30px_-10px_rgba(180,150,220,0.6)] animate-float-slow"
+              style={{
+                background:
+                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #ffe3f1 60%, #e9e3ff 100%)",
+              }}
+            >
+              <span
+                aria-hidden
+                className="text-[76px] leading-none drop-shadow-[0_4px_10px_rgba(255,157,198,0.5)]"
+                style={{ filter: "saturate(1.1)" }}
+              >
+                {current?.emoji ?? "🎁"}
+              </span>
+            </div>
+          </div>
+
+          {/* Affirmation text */}
+          <div
+            aria-live="polite"
+            className="relative z-10 mt-6 min-h-[96px] px-2 text-center"
+          >
+            {loading ? (
+              <p className="font-warm-serif text-base italic text-[color:var(--color-muted-foreground)]">
+                ✨ The universe is choosing your gift…
+              </p>
+            ) : current ? (
+              <p
+                key={current.id}
+                className="font-warm-serif text-[19px] leading-[1.55] text-[color:var(--color-foreground)] animate-hero-in"
+              >
+                {current.text}
+              </p>
+            ) : (
+              <p className="font-warm-serif text-base italic text-[color:var(--color-muted-foreground)]">
+                Your gift is on its way. Try again soon.
+              </p>
+            )}
+            {current && (
+              <div className="mt-3 text-[10px] font-bold uppercase tracking-widest text-[color:var(--color-blush-deep)]/80">
+                · {current.category} ·
+              </div>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="relative z-10 mt-6 flex flex-col gap-2">
+            <button
+              onClick={another}
+              disabled={loading || affirmations.length === 0}
+              aria-label="Draw another gift from the universe"
+              className="min-h-[48px] w-full rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] active:scale-95 disabled:opacity-60"
+            >
+              ✨ Another gift
+            </button>
+            <button
+              onClick={onClose}
+              aria-label="Receive this gift and close"
+              className="min-h-[44px] w-full rounded-full bg-white/70 px-6 py-2 text-sm font-semibold text-[color:var(--color-magic)] transition hover:bg-white active:scale-95"
+            >
+              I receive it 🌸
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function GiftFloatingButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Open a gift from the universe"
+      className="fixed bottom-5 right-5 z-30 flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--color-blush-deep)] via-[color:var(--color-lilac-deep)] to-[color:var(--color-peach)] text-2xl shadow-[0_14px_36px_-10px_rgba(255,157,198,0.65)] transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:right-6"
+    >
+      <span aria-hidden>🎁</span>
+      <span
+        aria-hidden
+        className="absolute -right-1 -top-1 animate-twinkle text-xs text-[color:var(--color-butter)]"
+      >
+        ✨
+      </span>
+    </button>
+  );
+}
