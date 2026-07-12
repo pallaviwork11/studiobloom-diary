@@ -217,7 +217,6 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-magic)]/25 p-4 backdrop-blur-sm"
-      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="A gift from the universe"
