@@ -149,6 +149,7 @@ function Index() {
   const [bounceKey, setBounceKey] = useState(0);
   const [mood, setMood] = useState<Mood | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [giftOpenedOnce, setGiftOpenedOnce] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
 
   // Detect local mood after mount to avoid SSR/timezone hydration mismatch.
