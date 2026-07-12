@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   type DayRow,
   MONTHS_LONG,
   WEEKDAY_LETTERS,
   heatColor,
+  isEveningReleaseOpen,
   isoFromDate,
   last7Days,
   longestStreak,
@@ -15,11 +16,14 @@ import {
   todayISO,
 } from "@/lib/studio-bloom";
 import { FloatingDecor } from "@/components/FloatingDecor";
+import { PrimaryNav } from "@/components/PrimaryNav";
+import { EveningReviewFlow } from "@/components/EveningReviewFlow";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
