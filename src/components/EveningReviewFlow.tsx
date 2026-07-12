@@ -97,7 +97,7 @@ export function EveningReviewFlow({ onClose }: Props) {
       if (bErr) console.error("[EveningReview] blocks fetch failed", bErr);
       if (yErr) console.error("[EveningReview] previous day fetch failed", yErr);
       setBlocks((bData ?? []) as Block[]);
-      setPrevStreak(yData?.streak ?? 0);
+      setPrevStreak((yData as { streak?: number } | null)?.streak ?? 0);
       setLoading(false);
     })();
     return () => { cancelled = true; };
