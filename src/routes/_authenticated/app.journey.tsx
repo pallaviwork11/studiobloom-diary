@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/popover";
 
 
-export const Route = createFileRoute("/_authenticated/journey")({
+export const Route = createFileRoute("/_authenticated/app/journey")({
   head: () => ({
     meta: [
       { title: "🌷 Journey — Studio Bloom" },

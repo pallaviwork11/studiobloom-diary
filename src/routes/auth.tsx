@@ -20,9 +20,16 @@ function AuthPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/" });
+      if (data.user) navigate({ to: "/app" });
     });
   }, [navigate]);
+
+  function validatePassword(pw: string): string | null {
+    if (pw.length < 8) return "Password must be at least 8 characters.";
+    if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw))
+      return "Password must include both letters and numbers.";
+    return null;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -31,10 +38,16 @@ function AuthPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
+        const pwErr = validatePassword(password);
+        if (pwErr) {
+          setErr(pwErr);
+          setLoading(false);
+          return;
+        }
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: `${window.location.origin}/app` },
         });
         if (error) throw error;
         setMsg("Check your email to confirm your account 🌸 — then sign in.");
@@ -42,7 +55,7 @@ function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/" });
+        navigate({ to: "/app" });
       }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Something went wrong");
@@ -63,8 +76,9 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/" });
+    navigate({ to: "/app" });
   }
+
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#FFE3F1] via-[#FFF7EF] to-[#E9E3FF] px-4 py-10">
@@ -127,12 +141,18 @@ function AuthPage() {
                 id="password"
                 type="password"
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="min-h-[44px] w-full rounded-2xl border border-[color:var(--color-lilac-deep)]/25 bg-white/90 px-4 py-2 text-sm outline-none focus:border-[color:var(--color-lilac-deep)] focus:ring-2 focus:ring-[color:var(--color-lilac-deep)]/30"
               />
+              {mode === "signup" && (
+                <p className="mt-1 text-[10px] text-[color:var(--color-muted-foreground)]">
+                  At least 8 characters, with letters and numbers.
+                </p>
+              )}
+
             </div>
 
             {err && (

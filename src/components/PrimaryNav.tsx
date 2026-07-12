@@ -74,7 +74,7 @@ export function PrimaryNav({ current, eveningUnlocked, onEveningClick }: Props) 
           return (
             <Link
               key={item.key}
-              to={item.key === "today" ? "/" : "/journey"}
+              to={item.key === "today" ? "/app" : "/app/journey"}
               className={shared}
               activeOptions={{ exact: true }}
             >
@@ -132,7 +132,7 @@ export function PrimaryNav({ current, eveningUnlocked, onEveningClick }: Props) 
             return (
               <li key={item.key} className="flex-1">
                 <Link
-                  to={item.key === "today" ? "/" : "/journey"}
+                  to={item.key === "today" ? "/app" : "/app/journey"}
                   className={cls}
                   activeOptions={{ exact: true }}
                 >
