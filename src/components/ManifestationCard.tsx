@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ClayGift } from "@/components/ClayGift";
+
 
 export interface Affirmation {
   id: string;
@@ -85,6 +87,91 @@ function SparkleBurst({ triggerKey }: { triggerKey: number }) {
   );
 }
 
+function WandReveal({ triggerKey }: { triggerKey: number }) {
+  const glitter = useMemo(
+    () =>
+      Array.from({ length: 22 }).map(() => ({
+        left: `${5 + Math.random() * 90}%`,
+        delay: `${Math.random() * 500}ms`,
+        size: 8 + Math.random() * 10,
+        color: ["#ffd88a", "#ffb6d5", "#c9b8ff", "#ffe3f1", "#fff2c2"][
+          Math.floor(Math.random() * 5)
+        ],
+        glyph: ["✦", "✧", "✨", "·", "❋"][Math.floor(Math.random() * 5)],
+      })),
+    [triggerKey],
+  );
+  return (
+    <div
+      key={triggerKey}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[22px]"
+    >
+      {/* shimmer settle wash */}
+      <div
+        className="absolute inset-0 animate-shimmer-settle"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.75) 0%, rgba(255,214,235,0.35) 40%, transparent 70%)",
+        }}
+      />
+      {/* wand */}
+      <div
+        className="absolute left-0 top-0 h-full w-full animate-wand-sweep"
+        style={{ transformOrigin: "50% 50%" }}
+      >
+        <svg
+          viewBox="0 0 120 120"
+          className="absolute left-[10%] top-[10%] h-24 w-24 drop-shadow-[0_4px_10px_rgba(255,214,150,0.7)]"
+        >
+          <defs>
+            <linearGradient id="wand-stick" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stopColor="#c9b8ff" />
+              <stop offset="100%" stopColor="#fff7ef" />
+            </linearGradient>
+            <radialGradient id="wand-star" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="60%" stopColor="#ffd88a" />
+              <stop offset="100%" stopColor="#ffb6d5" />
+            </radialGradient>
+          </defs>
+          <rect
+            x="55"
+            y="30"
+            width="6"
+            height="70"
+            rx="3"
+            fill="url(#wand-stick)"
+            transform="rotate(35 58 65)"
+          />
+          <path
+            d="M30 30 L36 18 L42 30 L54 24 L46 36 L58 42 L46 48 L54 60 L42 54 L36 66 L30 54 L18 60 L26 48 L14 42 L26 36 L18 24 Z"
+            fill="url(#wand-star)"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+        </svg>
+      </div>
+      {/* glitter fall */}
+      {glitter.map((g, i) => (
+        <span
+          key={i}
+          className="absolute top-0 animate-glitter-fall"
+          style={{
+            left: g.left,
+            fontSize: g.size,
+            color: g.color,
+            animationDelay: g.delay,
+            textShadow: "0 0 6px rgba(255,255,255,0.7)",
+          }}
+        >
+          {g.glyph}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function ManifestationCard({ onClose }: { onClose: () => void }) {
   const [affirmations, setAffirmations] = useState<Affirmation[]>([]);
   const [current, setCurrent] = useState<Affirmation | null>(null);
@@ -107,6 +194,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
         setCurrent(first);
         setRibbon(pickRibbon());
         prevId.current = first?.id;
+        setBurstKey((k) => k + 1);
       }
       setLoading(false);
     })();
@@ -114,6 +202,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
       cancelled = true;
     };
   }, []);
+
 
   function another() {
     const next = pickRandom(affirmations, prevId.current ?? current?.id);
@@ -144,12 +233,13 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
         <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[color:var(--color-cream)] via-white to-[color:var(--color-blush)] px-6 pb-7 pt-6">
           <Particles />
           <SparkleBurst triggerKey={burstKey} />
+          <WandReveal triggerKey={burstKey} />
 
           {/* Close */}
           <button
             onClick={onClose}
             aria-label="Close gift"
-            className="absolute right-3 top-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/70 text-[color:var(--color-magic)] shadow-sm transition hover:scale-105 active:scale-95"
+            className="absolute right-3 top-3 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/70 text-[color:var(--color-magic)] shadow-sm transition hover:scale-105 active:scale-95"
           >
             ✕
           </button>
@@ -163,7 +253,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
             </span>
           </div>
 
-          {/* Emoji clipart */}
+          {/* Clay gift icon */}
           <div className="relative z-10 mt-5 flex justify-center">
             <div
               className="flex h-32 w-32 items-center justify-center rounded-full bg-white/80 shadow-[0_10px_30px_-10px_rgba(180,150,220,0.6)] animate-float-slow"
@@ -172,15 +262,20 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
                   "radial-gradient(circle at 30% 30%, #ffffff 0%, #ffe3f1 60%, #e9e3ff 100%)",
               }}
             >
-              <span
-                aria-hidden
-                className="text-[76px] leading-none drop-shadow-[0_4px_10px_rgba(255,157,198,0.5)]"
-                style={{ filter: "saturate(1.1)" }}
-              >
-                {current?.emoji ?? "🎁"}
-              </span>
+              {current?.emoji && current.emoji !== "🎁" ? (
+                <span
+                  aria-hidden
+                  className="text-[76px] leading-none drop-shadow-[0_4px_10px_rgba(255,157,198,0.5)]"
+                  style={{ filter: "saturate(1.1)" }}
+                >
+                  {current.emoji}
+                </span>
+              ) : (
+                <ClayGift size={104} />
+              )}
             </div>
           </div>
+
 
           {/* Affirmation text */}
           <div
@@ -234,17 +329,68 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
   );
 }
 
+export function GiftCallout({ onClick }: { onClick: () => void }) {
+  return (
+    <div className="mt-8 flex justify-center sm:mt-10">
+      <button
+        onClick={onClick}
+        aria-label="Open your gift from the universe"
+        className="group relative w-full max-w-md overflow-hidden rounded-[24px] p-[2px] animate-shimmer-pulse focus:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--color-lilac-deep)]/60"
+        style={{
+          background:
+            "linear-gradient(135deg, #ff9dc6 0%, #ffd88a 45%, #c9b8ff 100%)",
+        }}
+      >
+        <div
+          className="relative flex min-h-[112px] items-center gap-4 rounded-[22px] px-5 py-4 text-left sm:px-6 sm:py-5"
+          style={{
+            background:
+              "linear-gradient(135deg, #fff7ef 0%, #ffe3f1 55%, #e9e3ff 100%)",
+          }}
+        >
+          {/* shimmer sweep */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 animate-shimmer-sweep"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%)",
+            }}
+          />
+          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/80 shadow-[0_10px_24px_-10px_rgba(255,157,198,0.7)] sm:h-20 sm:w-20">
+            <ClayGift size={64} className="animate-float-slow" />
+          </div>
+          <div className="relative flex-1">
+            <div className="text-[15px] font-bold leading-snug text-[color:var(--color-magic)] sm:text-base">
+              🎁 Open your gift from the universe ✨
+            </div>
+            <div className="mt-1 font-warm-serif text-[13px] italic leading-snug text-[color:var(--color-muted-foreground)] sm:text-sm">
+              a little message is waiting for you
+            </div>
+          </div>
+          <span
+            aria-hidden
+            className="relative text-[color:var(--color-blush-deep)] transition group-hover:translate-x-1"
+          >
+            →
+          </span>
+        </div>
+      </button>
+    </div>
+  );
+}
+
 export function GiftFloatingButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       aria-label="Open a gift from the universe"
-      className="fixed bottom-5 left-5 z-30 flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--color-blush-deep)] via-[color:var(--color-lilac-deep)] to-[color:var(--color-peach)] text-2xl shadow-[0_14px_36px_-10px_rgba(255,157,198,0.65)] transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:left-6"
+      className="fixed bottom-5 left-5 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/80 text-lg shadow-[0_10px_24px_-10px_rgba(180,150,220,0.7)] backdrop-blur transition hover:scale-110 active:scale-95 animate-float-medium sm:bottom-6 sm:left-6"
     >
-      <span aria-hidden>🎁</span>
+      <ClayGift size={28} />
       <span
         aria-hidden
-        className="absolute -right-1 -top-1 animate-twinkle text-xs text-[color:var(--color-butter)]"
+        className="absolute -right-0.5 -top-0.5 animate-twinkle text-[10px] text-[color:var(--color-butter)]"
       >
         ✨
       </span>

@@ -20,7 +20,7 @@ import { TopBar } from "@/components/TopBar";
 import { TrackCard } from "@/components/TrackCard";
 import { AddTrackDialog, type NewTrack } from "@/components/AddTrackDialog";
 import { ProgressRing } from "@/components/ProgressRing";
-import { ManifestationCard, GiftFloatingButton } from "@/components/ManifestationCard";
+import { ManifestationCard, GiftFloatingButton, GiftCallout } from "@/components/ManifestationCard";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -149,6 +149,7 @@ function Index() {
   const [bounceKey, setBounceKey] = useState(0);
   const [mood, setMood] = useState<Mood | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [giftOpenedOnce, setGiftOpenedOnce] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
 
   // Detect local mood after mount to avoid SSR/timezone hydration mismatch.
@@ -160,6 +161,7 @@ function Index() {
         const key = `bloom.gift.shown.${todayISO()}`;
         if (!sessionStorage.getItem(key)) {
           setGiftOpen(true);
+          setGiftOpenedOnce(true);
           sessionStorage.setItem(key, "1");
         }
       } catch {
@@ -315,7 +317,14 @@ function Index() {
             </div>
           )}
 
-          <div className="mt-10 flex justify-center sm:mt-12">
+          <GiftCallout
+            onClick={() => {
+              setGiftOpen(true);
+              setGiftOpenedOnce(true);
+            }}
+          />
+
+          <div className="mt-8 flex justify-center sm:mt-10">
             <button
               onClick={() => setDialogOpen(true)}
               aria-label="Add a new track"
@@ -324,6 +333,7 @@ function Index() {
               ＋ Add track
             </button>
           </div>
+
 
 
           <section className="mt-8 space-y-4">
@@ -369,7 +379,9 @@ function Index() {
         onClose={() => setDialogOpen(false)}
         onSubmit={(t) => addTrack.mutateAsync(t)}
       />
-      <GiftFloatingButton onClick={() => setGiftOpen(true)} />
+      {giftOpenedOnce && !giftOpen && (
+        <GiftFloatingButton onClick={() => setGiftOpen(true)} />
+      )}
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
       {reviewOpen && (
         <EveningReview
