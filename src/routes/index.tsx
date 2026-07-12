@@ -27,22 +27,22 @@ export const Route = createFileRoute("/")({
 
 function Stars() {
   const stars = [
-    { top: "12%", left: "18%", size: 10, delay: "0s" },
-    { top: "22%", left: "82%", size: 8, delay: "0.5s" },
-    { top: "48%", left: "10%", size: 12, delay: "1s" },
-    { top: "68%", left: "88%", size: 9, delay: "0.3s" },
-    { top: "82%", left: "22%", size: 11, delay: "0.8s" },
-    { top: "35%", left: "60%", size: 7, delay: "1.3s" },
+    { top: "8%", left: "6%", size: 10, delay: "0s" },
+    { top: "14%", right: "8%", size: 8, delay: "0.5s" },
+    { bottom: "14%", left: "7%", size: 9, delay: "1s" },
+    { bottom: "10%", right: "9%", size: 11, delay: "0.8s" },
   ];
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
       {stars.map((s, i) => (
         <span
           key={i}
-          className="absolute animate-twinkle text-white/90"
+          className="absolute animate-twinkle text-white/80"
           style={{
             top: s.top,
             left: s.left,
+            right: s.right,
+            bottom: s.bottom,
             fontSize: s.size,
             animationDelay: s.delay,
             textShadow: "0 0 6px rgba(255,255,255,0.9)",
@@ -54,6 +54,7 @@ function Stars() {
     </div>
   );
 }
+
 
 function ManifestationCard({ onClose }: { onClose: () => void }) {
   return (
