@@ -161,7 +161,7 @@ export function EveningReviewFlow({ onClose }: Props) {
         completion_pct: stats.pct,
         streak: stats.streak,
         note: stats.note,
-      });
+      } as never);
       if (error) console.error("[EveningReview] day upsert failed", error);
       setSaving(false);
     })();
