@@ -179,7 +179,7 @@ function Index() {
       )}
       <FloatingDecor />
       {theme?.showStars && <Stars />}
-      <DogMascot bounceKey={bounceKey} moodMessage={theme?.dogMessage} />
+      <DogMascot bounceKey={bounceKey} moodMessage={theme?.dogMessage} mood={mood} />
 
       <main className="min-h-screen px-4 pb-28 pt-6 sm:pb-16 sm:pt-10">
         <div className="mx-auto w-full max-w-[1100px]">

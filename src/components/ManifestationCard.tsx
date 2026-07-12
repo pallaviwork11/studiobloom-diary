@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ClayGift } from "@/components/ClayGift";
+import { ClayIcon } from "@/components/ClayIcon";
+import fairyImg from "@/assets/clay-fairy-1.png";
 
 
 export interface Affirmation {
