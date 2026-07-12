@@ -13,31 +13,38 @@ type Item = {
   hue?: number;
 };
 
-// A lush frame of small clay flora — hugging the edges and corners so the
-// central content column stays clear. Sizes/hues varied for a dreamy feel.
+// A lush frame of clay flora — hugging the edges and corners so the
+// central content column stays clear. Varied sizes and pastel hues
+// (pink, purple, red, yellow, orange) for a dreamy fairytale frame.
 const decorItems: Item[] = [
   // top edge
-  { src: flower,  anim: "animate-float-slow",   size: 76, style: { top: "2%",  left: "2%"  }, opacity: 0.55 },
-  { src: sparkle, anim: "animate-float-medium", size: 42, style: { top: "4%",  left: "18%", animationDelay: "0.4s" }, opacity: 0.5 },
-  { src: flower,  anim: "animate-float-medium", size: 52, style: { top: "6%",  right: "16%", animationDelay: "1.1s" }, opacity: 0.5, hue: 40 },
-  { src: sparkle, anim: "animate-float-slow",   size: 46, style: { top: "3%",  right: "3%",  animationDelay: "0.6s" }, opacity: 0.55 },
+  { src: flower,  anim: "animate-float-slow",   size: 88, style: { top: "2%",  left: "2%"  }, opacity: 0.6 },
+  { src: sparkle, anim: "animate-float-medium", size: 44, style: { top: "5%",  left: "17%", animationDelay: "0.4s" }, opacity: 0.5 },
+  { src: flower,  anim: "animate-float-medium", size: 72, style: { top: "5%",  right: "15%", animationDelay: "1.1s" }, opacity: 0.55, hue: 50 },  // yellow
+  { src: sparkle, anim: "animate-float-slow",   size: 48, style: { top: "3%",  right: "3%",  animationDelay: "0.6s" }, opacity: 0.55 },
+  { src: flower,  anim: "animate-float-slow",   size: 60, style: { top: "12%", right: "1.5%", animationDelay: "1.8s" }, opacity: 0.5, hue: -40 }, // purple
 
-  // left edge
-  { src: fairy1,  anim: "animate-float-slow",   size: 78, style: { top: "34%", left: "1.5%", animationDelay: "1.2s" }, opacity: 0.55 },
-  { src: flower,  anim: "animate-float-medium", size: 40, style: { top: "58%", left: "3%",   animationDelay: "0.9s" }, opacity: 0.45, hue: -30 },
-  { src: sparkle, anim: "animate-float-slow",   size: 32, style: { top: "74%", left: "1%",   animationDelay: "1.6s" }, opacity: 0.45 },
+  // left edge — bigger, varied hues
+  { src: flower,  anim: "animate-float-medium", size: 82, style: { top: "26%", left: "1.5%", animationDelay: "0.7s" }, opacity: 0.55, hue: -60 }, // purple
+  { src: fairy1,  anim: "animate-float-slow",   size: 84, style: { top: "44%", left: "1.5%", animationDelay: "1.2s" }, opacity: 0.55 },
+  { src: flower,  anim: "animate-float-medium", size: 72, style: { top: "62%", left: "2.5%", animationDelay: "0.9s" }, opacity: 0.55, hue: 30 },  // orange
+  { src: sparkle, anim: "animate-float-slow",   size: 34, style: { top: "76%", left: "1%",   animationDelay: "1.6s" }, opacity: 0.45 },
+  { src: flower,  anim: "animate-float-slow",   size: 66, style: { top: "84%", left: "2%",   animationDelay: "1.3s" }, opacity: 0.5,  hue: -20 }, // pink→purple
 
-  // right edge
-  { src: fairy2,  anim: "animate-float-medium", size: 74, style: { top: "40%", right: "1.5%", animationDelay: "0.7s" }, opacity: 0.55 },
-  { src: flower,  anim: "animate-float-slow",   size: 44, style: { top: "62%", right: "3%",   animationDelay: "1.4s" }, opacity: 0.5, hue: 20 },
-  { src: sparkle, anim: "animate-float-medium", size: 36, style: { top: "78%", right: "2%",   animationDelay: "0.3s" }, opacity: 0.5 },
+  // right edge — bigger, varied hues
+  { src: flower,  anim: "animate-float-slow",   size: 78, style: { top: "28%", right: "2%",  animationDelay: "1.5s" }, opacity: 0.55, hue: -100 }, // red
+  { src: fairy2,  anim: "animate-float-medium", size: 80, style: { top: "46%", right: "1.5%", animationDelay: "0.7s" }, opacity: 0.55 },
+  { src: flower,  anim: "animate-float-slow",   size: 74, style: { top: "64%", right: "2.5%", animationDelay: "1.4s" }, opacity: 0.55, hue: 60 },  // yellow
+  { src: sparkle, anim: "animate-float-medium", size: 36, style: { top: "78%", right: "2%",  animationDelay: "0.3s" }, opacity: 0.5 },
+  { src: flower,  anim: "animate-float-medium", size: 62, style: { top: "86%", right: "1.5%", animationDelay: "1.0s" }, opacity: 0.5,  hue: 30 },  // orange
 
   // bottom corners
-  { src: flower,  anim: "animate-float-slow",   size: 72, style: { bottom: "4%",  left: "2%",  animationDelay: "1.8s" }, opacity: 0.55, hue: 60 },
-  { src: sparkle, anim: "animate-float-medium", size: 34, style: { bottom: "18%", left: "16%", animationDelay: "0.9s" }, opacity: 0.45 },
-  { src: flower,  anim: "animate-float-medium", size: 58, style: { bottom: "3%",  right: "3%", animationDelay: "1.5s" }, opacity: 0.55, hue: -20 },
-  { src: sparkle, anim: "animate-float-slow",   size: 40, style: { bottom: "16%", right: "18%", animationDelay: "0.5s" }, opacity: 0.45 },
+  { src: flower,  anim: "animate-float-slow",   size: 82, style: { bottom: "3%",  left: "2%",  animationDelay: "1.8s" }, opacity: 0.6, hue: 40 },  // yellow
+  { src: sparkle, anim: "animate-float-medium", size: 36, style: { bottom: "17%", left: "15%", animationDelay: "0.9s" }, opacity: 0.45 },
+  { src: flower,  anim: "animate-float-medium", size: 78, style: { bottom: "3%",  right: "3%", animationDelay: "1.5s" }, opacity: 0.6, hue: -80 }, // red-purple
+  { src: sparkle, anim: "animate-float-slow",   size: 40, style: { bottom: "16%", right: "17%", animationDelay: "0.5s" }, opacity: 0.45 },
 ];
+
 
 export function FloatingDecor() {
   const [paused, setPaused] = useState(false);
