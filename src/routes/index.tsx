@@ -256,7 +256,7 @@ function Index() {
     () => blocks.reduce((sum, b) => sum + xpFor(b.status, b.xp), 0),
     [blocks],
   );
-  const doneCount = blocks.filter((b) => b.status === "done").length;
+  
   const pct = useMemo(() => completionPct(blocks), [blocks]);
   const theme = mood ? MOOD_THEMES[mood] : null;
 
