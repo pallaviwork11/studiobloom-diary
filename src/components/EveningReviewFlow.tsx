@@ -262,6 +262,7 @@ export function EveningReviewFlow({ onClose }: Props) {
 
         {phase === "finished" && (
           <Celebration
+            blocks={blocks ?? []}
             stats={stats}
             mood={mood}
             reflection={reflection}
@@ -460,6 +461,7 @@ function moodLabel(key: string | null) {
 }
 
 function Celebration({
+  blocks,
   stats,
   mood,
   reflection,
@@ -467,6 +469,7 @@ function Celebration({
   onGift,
   onClose,
 }: {
+  blocks: Block[];
   stats: { xp: number; pct: number; doneCount: number; streak: number; note: string };
   mood: string | null;
   reflection: string;
@@ -481,8 +484,20 @@ function Celebration({
     const m = setInterval(() => setMsgIdx((i) => (i + 1) % CHEER_MESSAGES.length), 2200);
     return () => { clearInterval(f); clearInterval(m); };
   }, []);
+
+  const finished = useMemo(
+    () => blocks.filter((b) => b.status === "done"),
+    [blocks],
+  );
+  const bossFinished = useMemo(
+    () => finished.find((b) => /boss/i.test(b.title)),
+    [finished],
+  );
+  const flowerGlyphs = ["🌸", "🌷", "🌼", "🌺", "🌻", "💮", "❁"];
+
   return (
     <div className="relative z-30 mt-16 mb-8 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
+      {/* 1. Dancing dog + title + rotating cheer */}
       <div className="relative mx-auto h-44 w-44">
         {DANCE_FRAMES.map((src, i) => (
           <img
@@ -502,7 +517,7 @@ function Celebration({
         <span aria-hidden className="absolute -left-4 bottom-6 text-lg animate-twinkle" style={{ animationDelay: "1.6s" }}>💫</span>
       </div>
       <h2 className="mt-2 text-3xl font-bold text-[color:var(--color-magic)]">
-        Album Released!
+        💿 Album Released!
       </h2>
       <p
         key={msgIdx}
@@ -512,12 +527,64 @@ function Celebration({
         {CHEER_MESSAGES[msgIdx]}
       </p>
 
+      {/* 2. Finished tracks */}
+      <div className="mt-7 rounded-2xl border border-white/70 bg-gradient-to-br from-[color:var(--color-lilac)]/40 to-[color:var(--color-blush)]/40 p-4 text-left shadow-inner">
+        <div className="text-center text-sm font-bold text-[color:var(--color-magic)]">
+          🌸 Look what you finished today
+        </div>
+        {finished.length === 0 ? (
+          <p className="mt-3 text-center text-xs text-[color:var(--color-muted-foreground)]">
+            No tracks fully done — every bloom counts, even a small one 🌱
+          </p>
+        ) : (
+          <>
+            <ul className="mt-3 space-y-1.5">
+              {finished.map((b, i) => (
+                <li
+                  key={b.id}
+                  className="flex items-center gap-2 rounded-xl bg-white/85 px-3 py-2 text-sm text-[color:var(--color-foreground)] shadow-sm animate-hero-in"
+                  style={{ animationDelay: `${i * 120}ms`, animationFillMode: "backwards" }}
+                >
+                  <span className="text-emerald-500" aria-hidden>✅</span>
+                  <span className="text-lg leading-none" aria-hidden>{b.emoji}</span>
+                  <span className="font-semibold">{b.title}</span>
+                </li>
+              ))}
+            </ul>
+            <div
+              className="mt-3 flex flex-wrap justify-center gap-1 text-xl"
+              aria-label={`${finished.length} flowers bloomed`}
+            >
+              {finished.map((_, i) => (
+                <span
+                  key={i}
+                  className="inline-block animate-hero-in"
+                  style={{ animationDelay: `${400 + i * 150}ms`, animationFillMode: "backwards" }}
+                >
+                  {flowerGlyphs[i % flowerGlyphs.length]}
+                </span>
+              ))}
+            </div>
+            <p className="mt-3 text-center font-warm-serif text-[14px] leading-snug text-[color:var(--color-foreground)]">
+              That's {finished.length} {finished.length === 1 ? "track" : "tracks"} bloomed today — and the more you honor this, the more it grows 🌱
+            </p>
+            {bossFinished && (
+              <p className="mt-2 text-center text-sm font-bold text-[color:var(--color-magic)]">
+                🏆 You beat today's boss: {bossFinished.title}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* 3. Stats */}
       <div className="mt-5 grid grid-cols-3 gap-2">
         <Stat label="XP" value={`✨ ${stats.xp}`} bg="linear-gradient(135deg,#fff2c2,#ffd88a)" />
         <Stat label="Complete" value={`${stats.pct}%`} bg="linear-gradient(135deg,#e9e3ff,#c9b8ff)" />
         <Stat label="Streak" value={`🌸 ${stats.streak}`} bg="linear-gradient(135deg,#ffe3f1,#ff9dc6)" />
       </div>
 
+      {/* 4. Reflection */}
       {(mood || reflection.trim()) && (
         <div className="mt-5 rounded-2xl border border-white/70 bg-gradient-to-br from-[color:var(--color-blush)]/60 to-[color:var(--color-lilac)]/60 p-4 text-left shadow-inner">
           <div className="text-[10px] font-bold uppercase tracking-widest text-[color:var(--color-magic)]/70">
@@ -526,7 +593,7 @@ function Celebration({
           {mood && (
             <div className="mt-1 flex items-center gap-2 text-sm text-[color:var(--color-magic)]">
               <span className="text-xl leading-none">{moodEmoji(mood)}</span>
-              <span className="font-semibold">Feeling {moodLabel(mood).toLowerCase()}</span>
+              <span className="font-semibold">{moodLabel(mood)}</span>
             </div>
           )}
           {reflection.trim() && (
@@ -537,10 +604,12 @@ function Celebration({
         </div>
       )}
 
+      {/* 5. Warm proud-of-you note */}
       <p className="mt-5 font-warm-serif text-[17px] leading-[1.55] text-[color:var(--color-foreground)]">
         {stats.note}
       </p>
 
+      {/* 6. Gift + Rest well */}
       <div className="mt-6 flex flex-col gap-2">
         <button
           onClick={onGift}
