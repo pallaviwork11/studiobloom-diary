@@ -156,6 +156,16 @@
   40% { opacity: 0.9; }
   100% { opacity: 0; }
 }
+@keyframes petal-fall {
+  0% { transform: translate3d(0,-10vh,0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--petal-x, 40px), 110vh, 0) rotate(var(--petal-r, 360deg)); opacity: 0.9; }
+}
+@keyframes slide-in-r {
+  0% { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
 
 .animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
 .animate-float-medium { animation: float-medium 5s ease-in-out infinite; }
