@@ -78,6 +78,7 @@ export function SettingsPanel() {
                 on={reduced}
                 onToggle={toggleReduced}
               />
+              <SignOutRow onDone={() => setOpen(false)} />
             </div>
           </div>
         </div>
@@ -85,6 +86,29 @@ export function SettingsPanel() {
     </>
   );
 }
+
+function SignOutRow({ onDone }: { onDone: () => void }) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  async function handleSignOut() {
+    setBusy(true);
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    onDone();
+    navigate({ to: "/auth", replace: true });
+  }
+  return (
+    <button
+      onClick={handleSignOut}
+      disabled={busy}
+      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[color:var(--color-lilac-deep)]/25 bg-white/90 px-4 py-3 text-sm font-semibold text-[color:var(--color-magic)] transition hover:scale-[0.99] active:scale-[0.97] disabled:opacity-60"
+    >
+      <LogOut size={16} strokeWidth={2.2} />
+      {busy ? "Signing out…" : "Sign out"}
+    </button>
+  );
 
 function SoundRow() {
   const [on, setOn] = useState(false);
