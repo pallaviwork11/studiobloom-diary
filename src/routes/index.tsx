@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,10 +21,12 @@ import { TrackCard } from "@/components/TrackCard";
 import { AddTrackDialog, type NewTrack } from "@/components/AddTrackDialog";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ManifestationCard, GiftFloatingButton, GiftCallout } from "@/components/ManifestationCard";
+import { EveningReviewFlow } from "@/components/EveningReviewFlow";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
+
 
 function Stars() {
   const stars: Array<{ top?: string; left?: string; right?: string; bottom?: string; size: number; delay: string }> = [
