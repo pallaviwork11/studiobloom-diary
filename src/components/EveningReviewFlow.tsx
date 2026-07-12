@@ -301,7 +301,14 @@ function Celebration({
 }) {
   return (
     <div className="relative z-30 mt-16 rounded-[28px] border border-white/70 bg-white/95 p-7 text-center shadow-[0_30px_60px_-20px_rgba(120,80,200,0.55)] animate-hero-in">
-      <div className="text-6xl animate-float-slow inline-block">💿</div>
+      <img
+        src={new URL("../assets/clay-album.png", import.meta.url).href}
+        alt=""
+        aria-hidden
+        width={128}
+        height={128}
+        className="inline-block h-32 w-32 animate-float-slow drop-shadow-[0_12px_24px_rgba(180,150,220,0.45)]"
+      />
       <h2 className="mt-3 text-3xl font-bold text-[color:var(--color-magic)]">
         Album Released!
       </h2>
