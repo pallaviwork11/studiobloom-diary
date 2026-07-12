@@ -316,7 +316,14 @@ function Index() {
             </div>
           )}
 
-          <div className="mt-10 flex justify-center sm:mt-12">
+          <GiftCallout
+            onClick={() => {
+              setGiftOpen(true);
+              setGiftOpenedOnce(true);
+            }}
+          />
+
+          <div className="mt-8 flex justify-center sm:mt-10">
             <button
               onClick={() => setDialogOpen(true)}
               aria-label="Add a new track"
@@ -325,6 +332,7 @@ function Index() {
               ＋ Add track
             </button>
           </div>
+
 
 
           <section className="mt-8 space-y-4">
