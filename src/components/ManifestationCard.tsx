@@ -315,13 +315,6 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
             >
               ✨ Another gift
             </button>
-            <button
-              onClick={onClose}
-              aria-label="Receive this gift and close"
-              className="min-h-[44px] w-full rounded-full bg-white/70 px-6 py-2 text-sm font-semibold text-[color:var(--color-magic)] transition hover:bg-white active:scale-95"
-            >
-              I receive it 🌸
-            </button>
           </div>
         </div>
       </div>
