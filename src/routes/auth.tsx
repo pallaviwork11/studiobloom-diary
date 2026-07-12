@@ -141,12 +141,18 @@ function AuthPage() {
                 id="password"
                 type="password"
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="min-h-[44px] w-full rounded-2xl border border-[color:var(--color-lilac-deep)]/25 bg-white/90 px-4 py-2 text-sm outline-none focus:border-[color:var(--color-lilac-deep)] focus:ring-2 focus:ring-[color:var(--color-lilac-deep)]/30"
               />
+              {mode === "signup" && (
+                <p className="mt-1 text-[10px] text-[color:var(--color-muted-foreground)]">
+                  At least 8 characters, with letters and numbers.
+                </p>
+              )}
+
             </div>
 
             {err && (
