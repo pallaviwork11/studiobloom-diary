@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Block, BlockStatus } from "@/lib/studio-bloom";
 import { colorHex, colorRing, xpFor } from "@/lib/studio-bloom";
+import { celebrateTrackDone } from "@/lib/confetti";
 
 const STATUS_BUTTONS: { key: BlockStatus; emoji: string; label: string }[] = [
   { key: "done", emoji: "✅", label: "Done" },
