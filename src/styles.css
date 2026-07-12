@@ -110,6 +110,22 @@
   0%, 100% { opacity: 0.3; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.15); }
 }
+@keyframes gift-in {
+  0% { opacity: 0; transform: scale(0.9); }
+  60% { opacity: 1; transform: scale(1.03); }
+  80% { transform: scale(0.99); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes sparkle-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(140deg); }
+}
+@keyframes float-particle {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  20% { opacity: 0.8; }
+  100% { transform: translateY(-60px) translateX(var(--drift, 10px)); opacity: 0; }
+}
 
 .animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
 .animate-float-medium { animation: float-medium 5s ease-in-out infinite; }
@@ -119,6 +135,11 @@
 .animate-wiggle { animation: wiggle 0.4s ease-in-out; }
 .animate-hero-in { animation: hero-in 400ms cubic-bezier(0.4, 0, 0.2, 1) both; }
 .animate-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+.animate-gift-in { animation: gift-in 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-sparkle-burst { animation: sparkle-burst 900ms ease-out forwards; }
+.animate-float-particle { animation: float-particle 3.2s ease-out infinite; }
+
+.font-warm-serif { font-family: "Fraunces", "Cormorant Garamond", Georgia, serif; }
 
 @layer base {
   * {
