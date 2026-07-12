@@ -149,3 +149,125 @@ export function computeStreak(datesWithCompletion: string[], todayIso: string): 
   }
   return streak;
 }
+
+export interface DayRow {
+  date: string;
+  released: boolean;
+  xp_total: number;
+  completion_pct: number;
+  streak: number;
+  note: string | null;
+}
+
+// Evening Release unlocks at 21:00 and remains open through 04:59 next morning.
+export function isEveningReleaseOpen(hour: number): boolean {
+  return hour >= 21 || hour < 5;
+}
+
+// If the review is completed after midnight (before 5 AM), attribute to
+// yesterday — the day that just ended.
+export function reviewTargetDate(now: Date = new Date()): string {
+  const d = new Date(now);
+  if (d.getHours() < 5) d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function shiftISO(iso: string, deltaDays: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + deltaDays);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function summaryNoteFor(done: number, total: number, pct: number): string {
+  if (total === 0) {
+    return "A quiet day, and that is enough. Tomorrow's album is a fresh page. 🌱";
+  }
+  if (pct >= 80) {
+    return `You recorded ${done} of ${total} tracks — a beautiful album. Rest now, you've earned it. 🌸`;
+  }
+  if (pct >= 50) {
+    return `A steady, tender album — ${done} of ${total} tracks bloomed today. Proud of you. ✨`;
+  }
+  if (pct >= 20) {
+    return `A few soft notes today. Every track counts, and tomorrow begins gently. 🌷`;
+  }
+  return "Some tracks today, and that still counts. Tomorrow's album is a fresh start. 🌱";
+}
+
+// Soft scale for heatmap tint: pale gray → pink → warm gold at 100%.
+export function heatColor(pct: number, isFuture = false): string {
+  if (isFuture) return "rgba(230, 226, 240, 0.35)";
+  if (pct <= 0) return "rgba(230, 226, 240, 0.7)"; // pale neutral
+  const t = Math.min(1, pct / 100);
+  // interpolate blush (#ffc4dc) → gold (#ffd88a)
+  if (t < 0.5) {
+    // pale-pink → blush
+    const k = t / 0.5;
+    const r = Math.round(255 * (1 - k) + 255 * k);
+    const g = Math.round(228 * (1 - k) + 196 * k);
+    const b = Math.round(241 * (1 - k) + 220 * k);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+  const k = (t - 0.5) / 0.5;
+  const r = Math.round(255 * (1 - k) + 255 * k);
+  const g = Math.round(196 * (1 - k) + 216 * k);
+  const b = Math.round(220 * (1 - k) + 138 * k);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+export const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"]; // Mon-first
+
+export function isoFromDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+// Last 7 calendar days ending today, oldest → newest.
+export function last7Days(todayIso: string): string[] {
+  return Array.from({ length: 7 }).map((_, i) => shiftISO(todayIso, i - 6));
+}
+
+// Month grid (weeks × 7 cols), Monday-first. Fills leading/trailing with nulls.
+export function monthGrid(year: number, month0: number): Array<Array<string | null>> {
+  const first = new Date(year, month0, 1);
+  const last = new Date(year, month0 + 1, 0);
+  const daysInMonth = last.getDate();
+  // JS: 0=Sun..6=Sat. Convert to Monday-first (0=Mon..6=Sun).
+  const startCol = (first.getDay() + 6) % 7;
+  const cells: Array<string | null> = [];
+  for (let i = 0; i < startCol; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(isoFromDate(new Date(year, month0, d)));
+  while (cells.length % 7 !== 0) cells.push(null);
+  const rows: Array<Array<string | null>> = [];
+  for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+  return rows;
+}
+
+export function longestStreak(days: DayRow[]): number {
+  const set = new Map(days.map((d) => [d.date, d]));
+  const sorted = Array.from(set.keys()).sort();
+  let best = 0;
+  let run = 0;
+  let prev: string | null = null;
+  for (const iso of sorted) {
+    const row = set.get(iso)!;
+    const qualifies = row.completion_pct >= 40;
+    if (!qualifies) { run = 0; prev = iso; continue; }
+    if (prev && shiftISO(prev, 1) === iso) run += 1; else run = 1;
+    if (run > best) best = run;
+    prev = iso;
+  }
+  return best;
+}
+
+export const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+export const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
