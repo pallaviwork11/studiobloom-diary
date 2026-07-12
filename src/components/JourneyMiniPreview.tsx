@@ -11,6 +11,8 @@ import {
   todayISO,
 } from "@/lib/studio-bloom";
 
+const TRACKING_START = "2026-07-11";
+
 export function JourneyMiniPreview() {
   const today = todayISO();
   const now = new Date();
