@@ -28,6 +28,8 @@ import { JourneyMiniPreview } from "@/components/JourneyMiniPreview";
 import { EveningReleaseCard } from "@/components/EveningReleaseCard";
 import { AmbientSound } from "@/components/AmbientSound";
 import { WelcomePop } from "@/components/WelcomePop";
+import { SettingsPanel } from "@/components/SettingsPanel";
+import heroFlower from "@/assets/clay-flower-hero.png";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -181,8 +183,8 @@ function Index() {
       {theme?.showStars && <Stars />}
       <DogMascot bounceKey={bounceKey} moodMessage={theme?.dogMessage} mood={mood} />
 
-      <main className="min-h-screen px-4 pb-28 pt-6 sm:pb-16 sm:pt-10">
-        <div className="mx-auto w-full max-w-[1100px]">
+      <main className="min-h-screen px-5 pb-28 pt-6 sm:px-8 sm:pb-16 sm:pt-10">
+        <div className="mx-auto w-full max-w-[1120px]">
           <TopBar xp={totalXp} streak={streakQ.data ?? 0} />
           <PrimaryNav
             current="today"
@@ -190,10 +192,10 @@ function Index() {
             onEveningClick={handleEveningClick}
           />
 
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+          <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
             {/* Main column */}
-            <div className="min-w-0">
-              <header className="text-center">
+            <div className="min-w-0 space-y-8">
+              <header>
                 {theme ? (
                   <div key={theme.mood} className="animate-hero-in">
                     <div
@@ -202,13 +204,13 @@ function Index() {
                     >
                       <span>🎧</span> Studio Bloom
                     </div>
-                    <h1 className="mt-6 text-3xl font-bold leading-tight text-[color:var(--color-magic)] sm:text-5xl">
+                    <h1 className="mt-5 text-3xl font-bold leading-tight text-[color:var(--color-magic)] sm:text-5xl">
                       {theme.title}
                     </h1>
-                    <p className="mt-4 text-sm text-[color:var(--color-muted-foreground)] sm:text-base">
+                    <p className="mt-3 text-sm text-[color:var(--color-muted-foreground)] sm:text-base">
                       {prettyDate(today)}
                     </p>
-                    <p className="mt-2 text-sm text-[color:var(--color-foreground)]/75 sm:text-base">
+                    <p className="mt-2 text-sm text-[color:var(--color-foreground)]/80 sm:text-base">
                       {theme.greeting}
                     </p>
                   </div>
@@ -218,15 +220,15 @@ function Index() {
               </header>
 
               {theme && (
-                <div className="mt-8 flex justify-center animate-hero-in">
-                  <div className="flex w-full max-w-sm items-center gap-6 rounded-[28px] border border-white/70 bg-white/70 px-7 py-6 shadow-[var(--shadow-soft)] backdrop-blur">
+                <div className="animate-hero-in">
+                  <div className="flex items-center gap-6 rounded-[24px] border border-white/70 bg-white/70 px-6 py-6 shadow-[var(--shadow-soft)] backdrop-blur">
                     <ProgressRing
                       pct={pct}
                       color={theme.accent}
                       label={`Today's completion ${pct} percent`}
                     />
-                    <div className="text-left">
-                      <div className="text-base font-bold leading-snug text-[color:var(--color-magic)]">
+                    <div className="min-w-0">
+                      <div className="text-base font-bold leading-snug text-[color:var(--color-magic)] sm:text-lg">
                         {pct}% recorded
                       </div>
                       <div className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
@@ -237,20 +239,25 @@ function Index() {
                 </div>
               )}
 
-              <div className="mt-8 flex justify-center">
+              <div>
                 <button
                   onClick={() => setDialogOpen(true)}
                   aria-label="Add a new track"
-                  className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-105 active:scale-95"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.03] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-magic)]"
                 >
                   ＋ Add track
                 </button>
               </div>
 
-              <section className="mt-8 space-y-4">
+              <section className="space-y-4">
                 {todayQ.isLoading && (
-                  <div className="rounded-[24px] bg-white/60 p-8 text-center text-[color:var(--color-muted-foreground)] shadow-[var(--shadow-soft)]">
-                    ✨ Gathering your tracks…
+                  <div className="space-y-4">
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={i}
+                        className="skeleton-shimmer h-24 w-full rounded-[24px] shadow-[var(--shadow-soft)]"
+                      />
+                    ))}
                   </div>
                 )}
                 {todayQ.isError && (
@@ -260,8 +267,16 @@ function Index() {
                 )}
                 {!todayQ.isLoading && blocks.length === 0 && (
                   <div className="rounded-[24px] border border-white/70 bg-white/70 p-10 text-center shadow-[var(--shadow-soft)] backdrop-blur">
-                    <div className="text-6xl animate-float-slow inline-block">🌷</div>
-                    <h2 className="mt-3 text-xl font-bold text-[color:var(--color-magic)]">
+                    <img
+                      src={heroFlower}
+                      alt=""
+                      width={200}
+                      height={200}
+                      loading="lazy"
+                      className="mx-auto animate-float-slow drop-shadow-[0_18px_28px_rgba(180,150,220,0.35)]"
+                      style={{ width: 200, height: 200 }}
+                    />
+                    <h2 className="mt-4 text-xl font-bold text-[color:var(--color-magic)]">
                       A fresh, empty album
                     </h2>
                     <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
@@ -279,13 +294,13 @@ function Index() {
                 ))}
               </section>
 
-              <footer className="mt-10 text-center text-xs text-[color:var(--color-muted-foreground)]">
-                made with 🌸 · every task is a track
+              <footer className="pt-4 text-xs text-[color:var(--color-muted-foreground)]">
+                made with 💜 · every task is a track
               </footer>
             </div>
 
             {/* Sidebar */}
-            <aside className="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
+            <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
               <GiftCallout
                 onClick={() => {
                   setGiftOpen(true);
@@ -311,6 +326,7 @@ function Index() {
         <GiftFloatingButton onClick={() => setGiftOpen(true)} />
       )}
       <AmbientSound />
+      <SettingsPanel />
       <WelcomePop mood={mood} />
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
       {reviewOpen && (
