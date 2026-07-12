@@ -217,7 +217,6 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-magic)]/25 p-4 backdrop-blur-sm"
-      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="A gift from the universe"
@@ -314,13 +313,6 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
               className="min-h-[48px] w-full rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] active:scale-95 disabled:opacity-60"
             >
               ✨ Another gift
-            </button>
-            <button
-              onClick={onClose}
-              aria-label="Receive this gift and close"
-              className="min-h-[44px] w-full rounded-full bg-white/70 px-6 py-2 text-sm font-semibold text-[color:var(--color-magic)] transition hover:bg-white active:scale-95"
-            >
-              I receive it 🌸
             </button>
           </div>
         </div>
