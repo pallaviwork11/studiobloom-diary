@@ -250,6 +250,18 @@ function Index() {
               </div>
 
               <section className="space-y-4">
+                <div className="flex justify-center">
+                  <img
+                    src={heroFlower}
+                    alt=""
+                    aria-hidden
+                    width={104}
+                    height={104}
+                    loading="lazy"
+                    className="animate-float-slow drop-shadow-[0_10px_20px_rgba(180,150,220,0.28)]"
+                    style={{ width: 104, height: 104 }}
+                  />
+                </div>
                 {todayQ.isLoading && (
                   <div className="space-y-4">
                     {[0, 1, 2].map((i) => (
@@ -270,11 +282,11 @@ function Index() {
                     <img
                       src={heroFlower}
                       alt=""
-                      width={200}
-                      height={200}
+                      width={140}
+                      height={140}
                       loading="lazy"
-                      className="mx-auto animate-float-slow drop-shadow-[0_18px_28px_rgba(180,150,220,0.35)]"
-                      style={{ width: 200, height: 200 }}
+                      className="mx-auto animate-float-slow drop-shadow-[0_14px_22px_rgba(180,150,220,0.32)]"
+                      style={{ width: 140, height: 140 }}
                     />
                     <h2 className="mt-4 text-xl font-bold text-[color:var(--color-magic)]">
                       A fresh, empty album
@@ -284,6 +296,7 @@ function Index() {
                     </p>
                   </div>
                 )}
+
                 {blocks.map((b) => (
                   <TrackCard
                     key={b.id}
