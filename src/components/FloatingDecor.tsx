@@ -1,9 +1,11 @@
+import type { CSSProperties } from "react";
+
 // Subtle corner-only decorations — kept far from the central content column.
-const decorItems = [
-  { emoji: "🌸", top: "4%", left: "4%", anim: "animate-float-slow", size: "text-3xl", delay: "0s" },
-  { emoji: "✨", top: "6%", right: "5%", anim: "animate-float-medium", size: "text-2xl", delay: "0.6s" },
-  { emoji: "🌼", bottom: "6%", left: "5%", anim: "animate-float-slow", size: "text-3xl", delay: "1.2s" },
-  { emoji: "💫", bottom: "10%", right: "6%", anim: "animate-float-medium", size: "text-2xl", delay: "0.9s" },
+const decorItems: { emoji: string; anim: string; size: string; style: CSSProperties }[] = [
+  { emoji: "🌸", anim: "animate-float-slow", size: "text-3xl", style: { top: "4%", left: "4%" } },
+  { emoji: "✨", anim: "animate-float-medium", size: "text-2xl", style: { top: "6%", right: "5%", animationDelay: "0.6s" } },
+  { emoji: "🌼", anim: "animate-float-slow", size: "text-3xl", style: { bottom: "6%", left: "5%", animationDelay: "1.2s" } },
+  { emoji: "💫", anim: "animate-float-medium", size: "text-2xl", style: { bottom: "12%", right: "6%", animationDelay: "0.9s" } },
 ];
 
 export function FloatingDecor() {
@@ -13,13 +15,7 @@ export function FloatingDecor() {
         <span
           key={i}
           className={`absolute ${d.anim} ${d.size} opacity-40 select-none`}
-          style={{
-            top: d.top,
-            left: d.left,
-            right: d.right,
-            bottom: d.bottom,
-            animationDelay: d.delay,
-          }}
+          style={d.style}
         >
           {d.emoji}
         </span>
