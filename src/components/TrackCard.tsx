@@ -51,6 +51,7 @@ export function TrackCard({
 
   return (
     <div
+      ref={rootRef}
       className={`group relative overflow-hidden rounded-[24px] border border-white/70 p-5 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-10px_rgba(180,150,220,0.5)] ${
         isDone ? "animate-glow" : ""
       } ${isSet && !isDone ? "opacity-90" : ""}`}
