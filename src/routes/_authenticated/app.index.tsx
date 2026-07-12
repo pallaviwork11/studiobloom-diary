@@ -31,7 +31,7 @@ import { WelcomePop } from "@/components/WelcomePop";
 import { SettingsPanel } from "@/components/SettingsPanel";
 import heroFlower from "@/assets/clay-flower-hero.png";
 
-export const Route = createFileRoute("/_authenticated/")({
+export const Route = createFileRoute("/_authenticated/app/")({
   component: Index,
 });
 
