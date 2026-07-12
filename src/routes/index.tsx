@@ -61,88 +61,8 @@ function Stars() {
 
 
 
-function EveningReview({
-  blocks,
-  totalXp,
-  pct,
-  onClose,
-}: {
-  blocks: Block[];
-  totalXp: number;
-  pct: number;
-  onClose: () => void;
-}) {
-  const done = blocks.filter((b) => b.status === "done");
-  const missed = blocks.filter((b) => b.status === "skip" || b.status === "pending");
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[color:var(--color-magic)]/30 p-4 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-[28px] border border-white/70 bg-white/95 p-6 shadow-[0_30px_60px_-20px_rgba(120,80,200,0.6)] animate-hero-in"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-[color:var(--color-magic)]">
-            🌙 Evening Release
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Close review"
-            className="min-h-[44px] min-w-[44px] rounded-full bg-[color:var(--color-lilac)] px-3 hover:scale-105 transition"
-          >
-            ✕
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
-          Here's your album for tonight.
-        </p>
 
-        <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[color:var(--color-lilac)]/50 p-4">
-          <ProgressRing pct={pct} color="#a58cf0" label={`Completion ${pct} percent`} size={80} />
-          <div>
-            <div className="text-2xl font-bold text-[color:var(--color-magic)]">
-              ✨ {totalXp} XP
-            </div>
-            <div className="text-xs text-[color:var(--color-muted-foreground)]">
-              {done.length} finished · {blocks.length} total
-            </div>
-          </div>
-        </div>
 
-        {done.length > 0 && (
-          <div className="mt-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-blush-deep)]">
-              ✅ You bloomed
-            </div>
-            <ul className="mt-1 space-y-1 text-sm">
-              {done.map((b) => (
-                <li key={b.id}>{b.emoji} {b.title}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {missed.length > 0 && (
-          <div className="mt-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-muted-foreground)]">
-              🌱 Seeds for tomorrow
-            </div>
-            <ul className="mt-1 space-y-1 text-sm text-[color:var(--color-muted-foreground)]">
-              {missed.map((b) => (
-                <li key={b.id}>{b.emoji} {b.title}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <p className="mt-5 rounded-2xl bg-[color:var(--color-butter)]/60 p-3 text-center text-sm italic text-[color:var(--color-foreground)]">
-          Rest well. Tomorrow, a fresh album. 🌙
-        </p>
-      </div>
-    </div>
-  );
-}
 
 function Index() {
   const qc = useQueryClient();
