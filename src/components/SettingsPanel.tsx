@@ -78,6 +78,15 @@ export function SettingsPanel() {
                 on={reduced}
                 onToggle={toggleReduced}
               />
+              <button
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent("bloom:test-review"));
+                  setOpen(false);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[color:var(--color-lilac-deep)]/25 bg-gradient-to-r from-[color:var(--color-lilac)] to-[color:var(--color-blush)] px-4 py-3 text-sm font-bold text-[color:var(--color-magic)] transition hover:scale-[0.99] active:scale-[0.97]"
+              >
+                🧪 Test Evening Release
+              </button>
               <SignOutRow onDone={() => setOpen(false)} />
             </div>
           </div>

@@ -93,7 +93,51 @@ function Index() {
         setGiftOpen(true);
       }
     }
+    const onTest = () => setReviewOpen(true);
+    window.addEventListener("bloom:test-review", onTest);
+    return () => window.removeEventListener("bloom:test-review", onTest);
   }, []);
+
+  // Seed today's tracks for the logged-in user (skip any that already exist).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const SEED: Array<Omit<NewTrack, "music_url"> & { music_url?: string | null }> = [
+        { emoji: "🎨", title: "Build Studio Bloom app", start_time: "11:00", end_time: "17:00", color: "lilac" },
+        { emoji: "🍽️", title: "Lunch", start_time: "12:00", end_time: "13:30", color: "peach" },
+        { emoji: "😴", title: "Power Nap", start_time: "17:30", end_time: "18:00", color: "lilac" },
+        { emoji: "🎤", title: "Interview — 9 Stories (BOSS)", start_time: "18:00", end_time: "20:00", color: "sky" },
+        { emoji: "🍽️", title: "Dinner", start_time: "20:10", end_time: "20:50", color: "peach" },
+        { emoji: "🎤", title: "Interview — Basic HR / Interview Questions", start_time: "20:50", end_time: "22:50", color: "sky" },
+        { emoji: "🎙️", title: "Interview — Practice All (out loud)", start_time: "23:00", end_time: "01:00", color: "blush" },
+      ];
+      const { data: existing, error } = await supabase
+        .from("blocks")
+        .select("title")
+        .eq("date", today);
+      if (error || cancelled) return;
+      const have = new Set((existing ?? []).map((r: { title: string }) => r.title));
+      const missing = SEED.filter((s) => !have.has(s.title));
+      if (missing.length === 0) return;
+      const rows = missing.map((s) => ({
+        date: today,
+        title: s.title,
+        emoji: s.emoji,
+        color: s.color,
+        start_time: s.start_time || null,
+        end_time: s.end_time || null,
+        music_url: null,
+      }));
+      const { error: insErr } = await supabase.from("blocks").insert(rows);
+      if (insErr) {
+        console.error("[Seed] insert failed", insErr);
+        return;
+      }
+      qc.invalidateQueries({ queryKey: ["blocks", today] });
+    })();
+    return () => { cancelled = true; };
+  }, [today, qc]);
+
 
   const todayQ = useQuery({
     queryKey: ["blocks", today],
@@ -113,11 +157,14 @@ function Index() {
     queryKey: ["streak"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("blocks")
-        .select("date, status")
-        .in("status", ["done", "half", "partial"]);
+        .from("days")
+        .select("date, completion_pct, released")
+        .eq("released", true)
+        .gte("completion_pct", 40);
       if (error) throw error;
-      const dates = Array.from(new Set((data ?? []).map((r: { date: string }) => r.date)));
+      const dates = Array.from(
+        new Set((data ?? []).map((r: { date: string }) => r.date)),
+      );
       return computeStreak(dates, todayISO());
     },
   });
