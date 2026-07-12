@@ -20,14 +20,28 @@ export function TrackCard({
   onDelete: () => void;
 }) {
   const [sparkKey, setSparkKey] = useState(0);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const bg = colorHex(block.color);
   const ring = colorRing(block.color);
   const isDone = block.status === "done";
+  const wasDone = block.status === "done";
   const isSet = block.status !== "pending";
 
   const handleClick = (s: BlockStatus) => {
     onStatus(s);
-    if (s === "done") setSparkKey((k) => k + 1);
+    if (s === "done" && !wasDone) {
+      setSparkKey((k) => k + 1);
+      const el = rootRef.current;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        celebrateTrackDone({
+          x: (r.left + r.width / 2) / window.innerWidth,
+          y: (r.top + r.height / 2) / window.innerHeight,
+        });
+      } else {
+        celebrateTrackDone();
+      }
+    }
   };
 
   const timeRange =
