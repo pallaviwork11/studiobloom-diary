@@ -161,6 +161,7 @@ function Index() {
         const key = `bloom.gift.shown.${todayISO()}`;
         if (!sessionStorage.getItem(key)) {
           setGiftOpen(true);
+          setGiftOpenedOnce(true);
           sessionStorage.setItem(key, "1");
         }
       } catch {
