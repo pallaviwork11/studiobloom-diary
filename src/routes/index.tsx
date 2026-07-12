@@ -181,6 +181,14 @@ function Index() {
       <main className="min-h-screen px-4 pb-32 pt-6 sm:pt-10">
         <div className="mx-auto max-w-2xl">
           <TopBar xp={totalXp} streak={streakQ.data ?? 0} />
+          <div className="mt-4 flex justify-center">
+            <Link
+              to="/journey"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-white/60 px-4 py-1.5 text-xs font-bold text-[color:var(--color-magic)] shadow-sm backdrop-blur transition hover:scale-105"
+            >
+              🌷 Journey
+            </Link>
+          </div>
 
           <header className="mt-14 text-center sm:mt-20">
             {theme ? (
