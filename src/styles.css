@@ -210,7 +210,8 @@
   .animate-shimmer-pulse,
   .animate-shimmer-sweep,
   .animate-float-particle,
-  .animate-glow {
+  .animate-glow,
+  .animate-welcome-pop {
     animation: none !important;
   }
   .animate-wand-sweep,
