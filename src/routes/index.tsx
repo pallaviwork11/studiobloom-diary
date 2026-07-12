@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,7 @@ import {
   MOOD_THEMES,
   completionPct,
   computeStreak,
+  isEveningReleaseOpen,
   moodForHour,
   prettyDate,
   todayISO,
@@ -22,19 +23,21 @@ import { AddTrackDialog, type NewTrack } from "@/components/AddTrackDialog";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ManifestationCard, GiftFloatingButton, GiftCallout } from "@/components/ManifestationCard";
 import { EveningReviewFlow } from "@/components/EveningReviewFlow";
+import { PrimaryNav } from "@/components/PrimaryNav";
+import { JourneyMiniPreview } from "@/components/JourneyMiniPreview";
+import { EveningReleaseCard } from "@/components/EveningReleaseCard";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-
 function Stars() {
-  const stars: Array<{ top?: string; left?: string; right?: string; bottom?: string; size: number; delay: string }> = [
+  const stars = [
     { top: "8%", left: "6%", size: 10, delay: "0s" },
     { top: "14%", right: "8%", size: 8, delay: "0.5s" },
     { bottom: "14%", left: "7%", size: 9, delay: "1s" },
     { bottom: "10%", right: "9%", size: 11, delay: "0.8s" },
-  ];
+  ] as const;
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
@@ -43,10 +46,10 @@ function Stars() {
           key={i}
           className="absolute animate-twinkle text-white/80"
           style={{
-            top: s.top,
-            left: s.left,
-            right: s.right,
-            bottom: s.bottom,
+            top: (s as { top?: string }).top,
+            left: (s as { left?: string }).left,
+            right: (s as { right?: string }).right,
+            bottom: (s as { bottom?: string }).bottom,
             fontSize: s.size,
             animationDelay: s.delay,
             textShadow: "0 0 6px rgba(255,255,255,0.9)",
@@ -59,26 +62,22 @@ function Stars() {
   );
 }
 
-
-
-
-
-
 function Index() {
   const qc = useQueryClient();
   const today = todayISO();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [bounceKey, setBounceKey] = useState(0);
   const [mood, setMood] = useState<Mood | null>(null);
+  const [eveningUnlocked, setEveningUnlocked] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftOpenedOnce, setGiftOpenedOnce] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
 
-  // Detect local mood after mount to avoid SSR/timezone hydration mismatch.
   useEffect(() => {
-    const m = moodForHour(new Date().getHours());
-    setMood(m);
-    if (m === "morning") {
+    const h = new Date().getHours();
+    setMood(moodForHour(h));
+    setEveningUnlocked(isEveningReleaseOpen(h));
+    if (moodForHour(h) === "morning") {
       try {
         const key = `bloom.gift.shown.${todayISO()}`;
         if (!sessionStorage.getItem(key)) {
@@ -160,13 +159,15 @@ function Index() {
     () => blocks.reduce((sum, b) => sum + xpFor(b.status, b.xp), 0),
     [blocks],
   );
-  
   const pct = useMemo(() => completionPct(blocks), [blocks]);
   const theme = mood ? MOOD_THEMES[mood] : null;
 
+  const handleEveningClick = () => {
+    if (eveningUnlocked) setReviewOpen(true);
+  };
+
   return (
     <>
-      {/* Time-aware background overlay */}
       {theme && (
         <div
           aria-hidden
@@ -178,141 +179,124 @@ function Index() {
       {theme?.showStars && <Stars />}
       <DogMascot bounceKey={bounceKey} moodMessage={theme?.dogMessage} />
 
-      <main className="min-h-screen px-4 pb-32 pt-6 sm:pt-10">
-        <div className="mx-auto max-w-2xl">
+      <main className="min-h-screen px-4 pb-28 pt-6 sm:pb-16 sm:pt-10">
+        <div className="mx-auto w-full max-w-[1100px]">
           <TopBar xp={totalXp} streak={streakQ.data ?? 0} />
-          <div className="mt-4 flex justify-center">
-            <Link
-              to="/journey"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-white/60 px-4 py-1.5 text-xs font-bold text-[color:var(--color-magic)] shadow-sm backdrop-blur transition hover:scale-105"
-            >
-              🌷 Journey
-            </Link>
-          </div>
-
-          <header className="mt-14 text-center sm:mt-20">
-            {theme ? (
-              <div key={theme.mood} className="animate-hero-in">
-                <div
-                  className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-widest shadow-sm backdrop-blur"
-                  style={{ color: theme.accent }}
-                >
-                  <span>🎧</span> Studio Bloom
-                </div>
-                <h1 className="mt-6 text-3xl font-bold leading-tight text-[color:var(--color-magic)] sm:text-5xl">
-                  {theme.title}
-                </h1>
-                <p className="mt-4 text-sm text-[color:var(--color-muted-foreground)] sm:text-base">
-                  {prettyDate(today)}
-                </p>
-                <p className="mt-2 text-sm text-[color:var(--color-foreground)]/75 sm:text-base">
-                  {theme.greeting}
-                </p>
-              </div>
-            ) : (
-              <div className="h-32" />
-            )}
-          </header>
-
-          {/* Mood-specific hero widget */}
-          {theme?.mood === "midday" && (
-            <div className="mt-10 flex justify-center animate-hero-in sm:mt-12">
-              <div className="flex w-full max-w-sm items-center gap-6 rounded-[28px] border border-white/70 bg-white/70 px-7 py-6 shadow-[var(--shadow-soft)] backdrop-blur">
-                <ProgressRing
-                  pct={pct}
-                  color={theme.accent}
-                  label={`Today's completion ${pct} percent`}
-                />
-                <div className="text-left">
-                  <div className="text-base font-bold leading-snug text-[color:var(--color-magic)]">
-                    Mid-album
-                  </div>
-                  <div className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
-                    keep the rhythm 🌤️
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {theme?.mood === "midday" && (
-            <div className="mt-6 flex justify-center animate-hero-in">
-              <div
-                className="inline-flex max-w-sm items-center gap-2 rounded-full border border-white/70 bg-white/50 px-4 py-2 text-xs font-bold text-[color:var(--color-muted-foreground)] shadow-sm backdrop-blur"
-                aria-label="Evening Release locked until 9 PM"
-              >
-                🌙 Evening Release unlocks at 9 PM — keep going 💫
-              </div>
-            </div>
-          )}
-
-          {theme?.mood === "evening" && (
-            <div className="mt-10 flex justify-center animate-hero-in sm:mt-12">
-              <button
-                onClick={() => setReviewOpen(true)}
-                aria-label="Start evening review"
-                className="min-h-[52px] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#a58cf0] via-[#c9a8ff] to-[#f0d0ff] px-7 py-3 text-base font-bold text-white shadow-[0_16px_40px_-12px_rgba(120,80,200,0.6)] transition hover:scale-105 active:scale-95"
-              >
-                🌙 Start Evening Review
-              </button>
-            </div>
-          )}
-
-
-          <GiftCallout
-            onClick={() => {
-              setGiftOpen(true);
-              setGiftOpenedOnce(true);
-            }}
+          <PrimaryNav
+            current="today"
+            eveningUnlocked={eveningUnlocked}
+            onEveningClick={handleEveningClick}
           />
 
-          <div className="mt-8 flex justify-center sm:mt-10">
-            <button
-              onClick={() => setDialogOpen(true)}
-              aria-label="Add a new track"
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-105 active:scale-95"
-            >
-              ＋ Add track
-            </button>
-          </div>
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+            {/* Main column */}
+            <div className="min-w-0">
+              <header className="text-center">
+                {theme ? (
+                  <div key={theme.mood} className="animate-hero-in">
+                    <div
+                      className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-widest shadow-sm backdrop-blur"
+                      style={{ color: theme.accent }}
+                    >
+                      <span>🎧</span> Studio Bloom
+                    </div>
+                    <h1 className="mt-6 text-3xl font-bold leading-tight text-[color:var(--color-magic)] sm:text-5xl">
+                      {theme.title}
+                    </h1>
+                    <p className="mt-4 text-sm text-[color:var(--color-muted-foreground)] sm:text-base">
+                      {prettyDate(today)}
+                    </p>
+                    <p className="mt-2 text-sm text-[color:var(--color-foreground)]/75 sm:text-base">
+                      {theme.greeting}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="h-32" />
+                )}
+              </header>
 
+              {theme && (
+                <div className="mt-8 flex justify-center animate-hero-in">
+                  <div className="flex w-full max-w-sm items-center gap-6 rounded-[28px] border border-white/70 bg-white/70 px-7 py-6 shadow-[var(--shadow-soft)] backdrop-blur">
+                    <ProgressRing
+                      pct={pct}
+                      color={theme.accent}
+                      label={`Today's completion ${pct} percent`}
+                    />
+                    <div className="text-left">
+                      <div className="text-base font-bold leading-snug text-[color:var(--color-magic)]">
+                        {pct}% recorded
+                      </div>
+                      <div className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
+                        keep the rhythm 🌤️
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
+              <div className="mt-8 flex justify-center">
+                <button
+                  onClick={() => setDialogOpen(true)}
+                  aria-label="Add a new track"
+                  className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-105 active:scale-95"
+                >
+                  ＋ Add track
+                </button>
+              </div>
 
-          <section className="mt-8 space-y-4">
-            {todayQ.isLoading && (
-              <div className="rounded-[24px] bg-white/60 p-8 text-center text-[color:var(--color-muted-foreground)] shadow-[var(--shadow-soft)]">
-                ✨ Gathering your tracks…
-              </div>
-            )}
-            {todayQ.isError && (
-              <div className="rounded-[24px] bg-white/80 p-6 text-center text-destructive shadow-[var(--shadow-soft)]">
-                Couldn't load today's album. Please refresh.
-              </div>
-            )}
-            {!todayQ.isLoading && blocks.length === 0 && (
-              <div className="rounded-[24px] border border-white/70 bg-white/70 p-10 text-center shadow-[var(--shadow-soft)] backdrop-blur">
-                <div className="text-6xl animate-float-slow inline-block">🌷</div>
-                <h2 className="mt-3 text-xl font-bold text-[color:var(--color-magic)]">
-                  A fresh, empty album
-                </h2>
-                <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
-                  Add your first track and start the day's little symphony.
-                </p>
-              </div>
-            )}
-            {blocks.map((b) => (
-              <TrackCard
-                key={b.id}
-                block={b}
-                onStatus={(status) => setStatus.mutate({ id: b.id, status })}
-                onDelete={() => deleteTrack.mutate(b.id)}
+              <section className="mt-8 space-y-4">
+                {todayQ.isLoading && (
+                  <div className="rounded-[24px] bg-white/60 p-8 text-center text-[color:var(--color-muted-foreground)] shadow-[var(--shadow-soft)]">
+                    ✨ Gathering your tracks…
+                  </div>
+                )}
+                {todayQ.isError && (
+                  <div className="rounded-[24px] bg-white/80 p-6 text-center text-destructive shadow-[var(--shadow-soft)]">
+                    Couldn't load today's album. Please refresh.
+                  </div>
+                )}
+                {!todayQ.isLoading && blocks.length === 0 && (
+                  <div className="rounded-[24px] border border-white/70 bg-white/70 p-10 text-center shadow-[var(--shadow-soft)] backdrop-blur">
+                    <div className="text-6xl animate-float-slow inline-block">🌷</div>
+                    <h2 className="mt-3 text-xl font-bold text-[color:var(--color-magic)]">
+                      A fresh, empty album
+                    </h2>
+                    <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
+                      Add your first track and start the day's little symphony.
+                    </p>
+                  </div>
+                )}
+                {blocks.map((b) => (
+                  <TrackCard
+                    key={b.id}
+                    block={b}
+                    onStatus={(status) => setStatus.mutate({ id: b.id, status })}
+                    onDelete={() => deleteTrack.mutate(b.id)}
+                  />
+                ))}
+              </section>
+
+              <footer className="mt-10 text-center text-xs text-[color:var(--color-muted-foreground)]">
+                made with 🌸 · every task is a track
+              </footer>
+            </div>
+
+            {/* Sidebar */}
+            <aside className="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
+              <GiftCallout
+                onClick={() => {
+                  setGiftOpen(true);
+                  setGiftOpenedOnce(true);
+                }}
               />
-            ))}
-          </section>
-
-          <footer className="mt-10 text-center text-xs text-[color:var(--color-muted-foreground)]">
-            made with 🌸 · every task is a track
-          </footer>
+              <JourneyMiniPreview />
+              <EveningReleaseCard
+                unlocked={eveningUnlocked}
+                onStart={handleEveningClick}
+              />
+            </aside>
+          </div>
         </div>
       </main>
 
@@ -328,8 +312,6 @@ function Index() {
       {reviewOpen && (
         <EveningReviewFlow onClose={() => setReviewOpen(false)} />
       )}
-
-
     </>
   );
 }

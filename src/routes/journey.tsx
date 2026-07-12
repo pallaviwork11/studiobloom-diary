@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   type DayRow,
   MONTHS_LONG,
   WEEKDAY_LETTERS,
   heatColor,
+  isEveningReleaseOpen,
   isoFromDate,
   last7Days,
   longestStreak,
@@ -15,11 +16,14 @@ import {
   todayISO,
 } from "@/lib/studio-bloom";
 import { FloatingDecor } from "@/components/FloatingDecor";
+import { PrimaryNav } from "@/components/PrimaryNav";
+import { EveningReviewFlow } from "@/components/EveningReviewFlow";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
@@ -46,6 +50,12 @@ function JourneyPage() {
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
+  const [eveningUnlocked, setEveningUnlocked] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+
+  useEffect(() => {
+    setEveningUnlocked(isEveningReleaseOpen(new Date().getHours()));
+  }, []);
 
   const daysQ = useQuery({
     queryKey: ["days", "all"],
@@ -63,7 +73,6 @@ function JourneyPage() {
   const byDate = useMemo(() => new Map(days.map((d) => [d.date, d])), [days]);
 
   const currentStreak = useMemo(() => {
-    // Walk backwards from today across contiguous days with completion_pct >= 40.
     let s = 0;
     const cursor = new Date(now);
     // eslint-disable-next-line no-constant-condition
@@ -74,12 +83,10 @@ function JourneyPage() {
         s++;
         cursor.setDate(cursor.getDate() - 1);
       } else if (iso === today) {
-        // if today has no qualifying day, streak may still count from yesterday
         cursor.setDate(cursor.getDate() - 1);
         const iso2 = isoFromDate(cursor);
         const r2 = byDate.get(iso2);
         if (!r2 || r2.completion_pct < 40) break;
-        // otherwise continue with current logic in next loop iteration
       } else break;
     }
     return s;
@@ -111,22 +118,17 @@ function JourneyPage() {
   return (
     <>
       <FloatingDecor />
-      <main className="min-h-screen px-4 pb-24 pt-6 sm:pt-10">
-        <div className="mx-auto max-w-2xl">
-          {/* Nav */}
-          <div className="flex items-center justify-between">
-            <Link
-              to="/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-[color:var(--color-magic)] shadow-sm backdrop-blur transition hover:scale-105"
-            >
-              ← Today
-            </Link>
-            <div className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[color:var(--color-blush-deep)] shadow-sm backdrop-blur">
-              🌷 Journey
-            </div>
-          </div>
+      <main className="min-h-screen px-4 pb-28 pt-6 sm:pb-16 sm:pt-10">
+        <div className="mx-auto w-full max-w-[1100px]">
+          <PrimaryNav
+            current="journey"
+            eveningUnlocked={eveningUnlocked}
+            onEveningClick={() => eveningUnlocked && setReviewOpen(true)}
+          />
 
+          <div className="mx-auto max-w-2xl">
           <header className="mt-10 text-center animate-hero-in">
+
             <h1 className="text-3xl font-bold text-[color:var(--color-magic)] sm:text-5xl">
               Your bloom journey
             </h1>
@@ -278,11 +280,14 @@ function JourneyPage() {
               🌱 Gathering your journey…
             </div>
           )}
+          </div>
         </div>
       </main>
+      {reviewOpen && <EveningReviewFlow onClose={() => setReviewOpen(false)} />}
     </>
   );
 }
+
 
 function SummaryStat({ label, value, bg }: { label: string; value: string; bg: string }) {
   return (
