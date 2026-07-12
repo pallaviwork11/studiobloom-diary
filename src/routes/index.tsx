@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,10 +21,12 @@ import { TrackCard } from "@/components/TrackCard";
 import { AddTrackDialog, type NewTrack } from "@/components/AddTrackDialog";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ManifestationCard, GiftFloatingButton, GiftCallout } from "@/components/ManifestationCard";
+import { EveningReviewFlow } from "@/components/EveningReviewFlow";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
+
 
 function Stars() {
   const stars: Array<{ top?: string; left?: string; right?: string; bottom?: string; size: number; delay: string }> = [
@@ -59,88 +61,8 @@ function Stars() {
 
 
 
-function EveningReview({
-  blocks,
-  totalXp,
-  pct,
-  onClose,
-}: {
-  blocks: Block[];
-  totalXp: number;
-  pct: number;
-  onClose: () => void;
-}) {
-  const done = blocks.filter((b) => b.status === "done");
-  const missed = blocks.filter((b) => b.status === "skip" || b.status === "pending");
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[color:var(--color-magic)]/30 p-4 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-[28px] border border-white/70 bg-white/95 p-6 shadow-[0_30px_60px_-20px_rgba(120,80,200,0.6)] animate-hero-in"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-[color:var(--color-magic)]">
-            🌙 Evening Release
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Close review"
-            className="min-h-[44px] min-w-[44px] rounded-full bg-[color:var(--color-lilac)] px-3 hover:scale-105 transition"
-          >
-            ✕
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-[color:var(--color-muted-foreground)]">
-          Here's your album for tonight.
-        </p>
 
-        <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[color:var(--color-lilac)]/50 p-4">
-          <ProgressRing pct={pct} color="#a58cf0" label={`Completion ${pct} percent`} size={80} />
-          <div>
-            <div className="text-2xl font-bold text-[color:var(--color-magic)]">
-              ✨ {totalXp} XP
-            </div>
-            <div className="text-xs text-[color:var(--color-muted-foreground)]">
-              {done.length} finished · {blocks.length} total
-            </div>
-          </div>
-        </div>
 
-        {done.length > 0 && (
-          <div className="mt-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-blush-deep)]">
-              ✅ You bloomed
-            </div>
-            <ul className="mt-1 space-y-1 text-sm">
-              {done.map((b) => (
-                <li key={b.id}>{b.emoji} {b.title}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {missed.length > 0 && (
-          <div className="mt-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-muted-foreground)]">
-              🌱 Seeds for tomorrow
-            </div>
-            <ul className="mt-1 space-y-1 text-sm text-[color:var(--color-muted-foreground)]">
-              {missed.map((b) => (
-                <li key={b.id}>{b.emoji} {b.title}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <p className="mt-5 rounded-2xl bg-[color:var(--color-butter)]/60 p-3 text-center text-sm italic text-[color:var(--color-foreground)]">
-          Rest well. Tomorrow, a fresh album. 🌙
-        </p>
-      </div>
-    </div>
-  );
-}
 
 function Index() {
   const qc = useQueryClient();
@@ -259,6 +181,14 @@ function Index() {
       <main className="min-h-screen px-4 pb-32 pt-6 sm:pt-10">
         <div className="mx-auto max-w-2xl">
           <TopBar xp={totalXp} streak={streakQ.data ?? 0} />
+          <div className="mt-4 flex justify-center">
+            <Link
+              to="/journey"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-white/60 px-4 py-1.5 text-xs font-bold text-[color:var(--color-magic)] shadow-sm backdrop-blur transition hover:scale-105"
+            >
+              🌷 Journey
+            </Link>
+          </div>
 
           <header className="mt-14 text-center sm:mt-20">
             {theme ? (
@@ -305,6 +235,17 @@ function Index() {
             </div>
           )}
 
+          {theme?.mood === "midday" && (
+            <div className="mt-6 flex justify-center animate-hero-in">
+              <div
+                className="inline-flex max-w-sm items-center gap-2 rounded-full border border-white/70 bg-white/50 px-4 py-2 text-xs font-bold text-[color:var(--color-muted-foreground)] shadow-sm backdrop-blur"
+                aria-label="Evening Release locked until 9 PM"
+              >
+                🌙 Evening Release unlocks at 9 PM — keep going 💫
+              </div>
+            </div>
+          )}
+
           {theme?.mood === "evening" && (
             <div className="mt-10 flex justify-center animate-hero-in sm:mt-12">
               <button
@@ -316,6 +257,7 @@ function Index() {
               </button>
             </div>
           )}
+
 
           <GiftCallout
             onClick={() => {
@@ -384,13 +326,10 @@ function Index() {
       )}
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
       {reviewOpen && (
-        <EveningReview
-          blocks={blocks}
-          totalXp={totalXp}
-          pct={pct}
-          onClose={() => setReviewOpen(false)}
-        />
+        <EveningReviewFlow onClose={() => setReviewOpen(false)} />
       )}
+
+
     </>
   );
 }

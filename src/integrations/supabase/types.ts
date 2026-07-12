@@ -83,6 +83,39 @@ export type Database = {
         }
         Relationships: []
       }
+      days: {
+        Row: {
+          completion_pct: number
+          created_at: string
+          date: string
+          note: string | null
+          released: boolean
+          streak: number
+          updated_at: string
+          xp_total: number
+        }
+        Insert: {
+          completion_pct?: number
+          created_at?: string
+          date: string
+          note?: string | null
+          released?: boolean
+          streak?: number
+          updated_at?: string
+          xp_total?: number
+        }
+        Update: {
+          completion_pct?: number
+          created_at?: string
+          date?: string
+          note?: string | null
+          released?: boolean
+          streak?: number
+          updated_at?: string
+          xp_total?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
