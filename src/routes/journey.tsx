@@ -44,6 +44,7 @@ export const Route = createFileRoute("/journey")({
 });
 
 const WEEKDAY_LABELS_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const TRACKING_START = "2026-07-11";
 
 function JourneyPage() {
   const today = todayISO();
