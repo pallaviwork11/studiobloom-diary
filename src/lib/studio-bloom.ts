@@ -53,7 +53,7 @@ export type Mood = "morning" | "midday" | "evening";
 
 export function moodForHour(hour: number): Mood {
   if (hour >= 5 && hour < 11) return "morning";
-  if (hour >= 11 && hour < 17) return "midday";
+  if (hour >= 11 && hour < 21) return "midday";
   return "evening";
 }
 
