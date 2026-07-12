@@ -78,12 +78,12 @@ export function DogMascot({
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none absolute -top-1 right-[68px] max-w-[180px] -translate-y-full rounded-2xl rounded-br-sm border border-[color:var(--color-blush-deep)]/30 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[color:var(--color-magic)] shadow-[var(--shadow-soft)] whitespace-nowrap"
+            className="pointer-events-none absolute -top-2 right-[96px] max-w-[220px] -translate-y-full rounded-2xl rounded-br-sm border border-[color:var(--color-blush-deep)]/30 bg-white/95 px-3.5 py-1.5 text-[13px] font-semibold text-[color:var(--color-magic)] shadow-[var(--shadow-soft)] whitespace-nowrap sm:right-[112px] sm:max-w-[260px] sm:px-4 sm:py-2 sm:text-[14px]"
           >
             {bubble}
             <span
               aria-hidden
-              className="absolute -bottom-1 right-3 h-2 w-2 rotate-45 border-b border-r border-[color:var(--color-blush-deep)]/30 bg-white/95"
+              className="absolute -bottom-1 right-3 h-2.5 w-2.5 rotate-45 border-b border-r border-[color:var(--color-blush-deep)]/30 bg-white/95"
             />
           </div>
         )}
@@ -95,10 +95,10 @@ export function DogMascot({
             src={pose}
             alt=""
             aria-hidden
-            width={96}
-            height={96}
-            className="h-[92px] w-[92px] sm:h-[104px] sm:w-[104px]"
-            style={{ filter: "drop-shadow(0 10px 20px rgba(180,150,220,0.45))" }}
+            width={168}
+            height={168}
+            className="h-[128px] w-[128px] sm:h-[168px] sm:w-[168px]"
+            style={{ filter: "drop-shadow(0 14px 26px rgba(180,150,220,0.5))" }}
           />
         </div>
       </div>

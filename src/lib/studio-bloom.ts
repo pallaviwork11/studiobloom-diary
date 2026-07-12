@@ -160,7 +160,17 @@ export interface DayRow {
 }
 
 // Evening Release unlocks at 21:00 and remains open through 04:59 next morning.
-export function isEveningReleaseOpen(hour: number): boolean {
+// One-time override: fully open for the rest of 2026-07-12 (local time),
+// regardless of hour. Normal 9 PM unlock resumes tomorrow.
+const EVENING_OVERRIDE_DATE = "2026-07-12";
+function localISODate(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+export function isEveningReleaseOpen(hour: number, now: Date = new Date()): boolean {
+  if (localISODate(now) === EVENING_OVERRIDE_DATE) return true;
   return hour >= 21 || hour < 5;
 }
 
