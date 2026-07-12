@@ -20,6 +20,7 @@ import { TopBar } from "@/components/TopBar";
 import { TrackCard } from "@/components/TrackCard";
 import { AddTrackDialog, type NewTrack } from "@/components/AddTrackDialog";
 import { ProgressRing } from "@/components/ProgressRing";
+import { ManifestationCard, GiftFloatingButton } from "@/components/ManifestationCard";
 
 export const Route = createFileRoute("/")({
   component: Index,
