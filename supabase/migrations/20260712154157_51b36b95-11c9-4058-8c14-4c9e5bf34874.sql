@@ -1,0 +1,1 @@
+ALTER TABLE public.days ADD COLUMN IF NOT EXISTS mood text; ALTER TABLE public.days ADD COLUMN IF NOT EXISTS reflection text;
