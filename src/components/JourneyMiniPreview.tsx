@@ -81,24 +81,62 @@ export function JourneyMiniPreview() {
           <span>This month</span>
         </div>
         <div className="grid grid-cols-7 gap-1">
+          {WEEKDAY_LETTERS.map((l, i) => (
+            <div
+              key={`h-${i}`}
+              className="text-center text-[8px] font-bold uppercase tracking-widest text-[color:var(--color-muted-foreground)]/70"
+            >
+              {l}
+            </div>
+          ))}
           {grid.flat().map((iso, i) => {
             if (!iso) return <div key={i} aria-hidden className="aspect-square" />;
             const row = byDate.get(iso);
             const pct = row?.completion_pct ?? 0;
             const isToday = iso === today;
             const isFuture = iso > today;
+            const isBeforeStart = iso < TRACKING_START;
+            const [, , d] = iso.split("-").map(Number);
+
+            if (isBeforeStart || isFuture) {
+              return (
+                <div
+                  key={iso}
+                  aria-label={`${iso} — ${isBeforeStart ? "before tracking" : "future"}`}
+                  className="flex aspect-square items-center justify-center rounded-md text-[9px] font-bold text-[color:var(--color-muted-foreground)]/60"
+                  style={{ background: "rgba(230, 226, 240, 0.28)" }}
+                >
+                  {d}
+                </div>
+              );
+            }
+
+            if (!row) {
+              return (
+                <div
+                  key={iso}
+                  aria-label={`${iso} — no album yet`}
+                  className={`flex aspect-square items-center justify-center rounded-md border border-white/70 bg-white/50 text-[9px] font-bold text-[color:var(--color-magic)]/70 ${
+                    isToday ? "ring-2 ring-[color:var(--color-magic)] ring-offset-1 ring-offset-transparent" : ""
+                  }`}
+                >
+                  {d}
+                </div>
+              );
+            }
+
             return (
               <div
                 key={iso}
-                aria-label={`${iso}${isFuture ? "" : ` ${pct}%`}`}
-                className={`aspect-square rounded-md shadow-sm ${
-                  isToday
-                    ? "ring-2 ring-[color:var(--color-magic)] ring-offset-1 ring-offset-transparent"
-                    : ""
-                } ${isFuture ? "opacity-50" : ""}`}
-                style={{ background: heatColor(pct, isFuture) }}
-                title={isFuture ? undefined : `${pct}%`}
-              />
+                aria-label={`${iso} ${pct}%`}
+                className={`flex aspect-square items-center justify-center rounded-md text-[9px] font-bold text-[color:var(--color-magic)] shadow-sm ${
+                  isToday ? "ring-2 ring-[color:var(--color-magic)] ring-offset-1 ring-offset-transparent" : ""
+                }`}
+                style={{ background: heatColor(pct) }}
+                title={`${pct}%`}
+              >
+                {d}
+              </div>
             );
           })}
         </div>
