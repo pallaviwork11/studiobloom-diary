@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      blocks: {
+        Row: {
+          color: string
+          created_at: string
+          date: string
+          emoji: string
+          end_time: string | null
+          id: string
+          is_tracked: boolean
+          music_url: string | null
+          start_time: string | null
+          status: string
+          title: string
+          xp: number
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          date?: string
+          emoji?: string
+          end_time?: string | null
+          id?: string
+          is_tracked?: boolean
+          music_url?: string | null
+          start_time?: string | null
+          status?: string
+          title: string
+          xp?: number
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          date?: string
+          emoji?: string
+          end_time?: string | null
+          id?: string
+          is_tracked?: boolean
+          music_url?: string | null
+          start_time?: string | null
+          status?: string
+          title?: string
+          xp?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
