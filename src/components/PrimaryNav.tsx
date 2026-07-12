@@ -32,31 +32,41 @@ export function PrimaryNav({ current, eveningUnlocked, onEveningClick }: Props) 
       >
         {ITEMS.map((item) => {
           const active = current === item.key;
-          const shared = `flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
+          const isEvening = item.key === "evening";
+          const eveningLocked = isEvening && !eveningUnlocked;
+          const shared = `flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
             active
               ? "bg-gradient-to-r from-[color:var(--color-lilac-deep)] via-[color:var(--color-blush-deep)] to-[color:var(--color-peach)] text-white shadow-[0_10px_24px_-10px_rgba(180,150,220,0.7)]"
               : "text-[color:var(--color-magic)] hover:bg-white/70"
           }`;
 
-          if (item.key === "evening") {
+          if (isEvening) {
             return (
               <button
                 key={item.key}
-                onClick={onEveningClick}
+                onClick={eveningLocked ? undefined : onEveningClick}
+                disabled={eveningLocked}
+                aria-disabled={eveningLocked}
                 aria-label={
-                  eveningUnlocked
-                    ? "Start evening release"
-                    : "Evening Release locked — unlocks at 9 PM"
+                  eveningLocked
+                    ? "Evening Release — unlocks at 9 PM"
+                    : "Start evening release"
                 }
-                className={`${shared} ${!eveningUnlocked ? "opacity-70" : ""}`}
+                className={`${shared} ${
+                  eveningLocked
+                    ? "cursor-not-allowed text-[color:var(--color-muted-foreground)] opacity-70 hover:bg-transparent"
+                    : ""
+                }`}
               >
                 <item.Icon size={16} strokeWidth={2.4} />
-                <span>{item.label}</span>
-                {!eveningUnlocked && (
-                  <span aria-hidden className="text-[10px] opacity-80">
-                    · 9 PM
-                  </span>
-                )}
+                <span className="flex flex-col items-start leading-tight">
+                  <span>{item.label}</span>
+                  {eveningLocked && (
+                    <span className="text-[10px] font-medium normal-case tracking-normal opacity-75">
+                      unlocks at 9 PM
+                    </span>
+                  )}
+                </span>
               </button>
             );
           }
