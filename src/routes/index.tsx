@@ -227,6 +227,17 @@ function Index() {
             </div>
           )}
 
+          {theme?.mood === "midday" && (
+            <div className="mt-6 flex justify-center animate-hero-in">
+              <div
+                className="inline-flex max-w-sm items-center gap-2 rounded-full border border-white/70 bg-white/50 px-4 py-2 text-xs font-bold text-[color:var(--color-muted-foreground)] shadow-sm backdrop-blur"
+                aria-label="Evening Release locked until 9 PM"
+              >
+                🌙 Evening Release unlocks at 9 PM — keep going 💫
+              </div>
+            </div>
+          )}
+
           {theme?.mood === "evening" && (
             <div className="mt-10 flex justify-center animate-hero-in sm:mt-12">
               <button
@@ -238,6 +249,7 @@ function Index() {
               </button>
             </div>
           )}
+
 
           <GiftCallout
             onClick={() => {
