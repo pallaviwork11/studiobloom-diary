@@ -203,6 +203,44 @@
 /* When the tab is hidden or reduced motion is on, pause the decor layer. */
 .decor-layer[data-paused="true"] > * { animation-play-state: paused !important; }
 
+@keyframes skeleton-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.4) 0%,
+    rgba(255,227,241,0.85) 45%,
+    rgba(233,227,255,0.85) 55%,
+    rgba(255,255,255,0.4) 100%
+  );
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+}
+
+.reduce-motion .animate-float-slow,
+.reduce-motion .animate-float-medium,
+.reduce-motion .animate-twinkle,
+.reduce-motion .animate-shimmer-pulse,
+.reduce-motion .animate-shimmer-sweep,
+.reduce-motion .animate-float-particle,
+.reduce-motion .animate-glow,
+.reduce-motion .animate-welcome-pop,
+.reduce-motion .skeleton-shimmer {
+  animation: none !important;
+}
+.reduce-motion .animate-wand-sweep,
+.reduce-motion .animate-glitter-fall,
+.reduce-motion .animate-shimmer-settle,
+.reduce-motion .animate-sparkle-burst {
+  animation: none !important;
+  opacity: 0 !important;
+}
+.reduce-motion .animate-gift-in {
+  animation: hero-in 300ms ease-out both !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-medium,
