@@ -318,13 +318,17 @@ function Index() {
       )}
       {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
       {reviewOpen && (
-        <EveningReview
+        <EveningReviewFlow
           blocks={blocks}
-          totalXp={totalXp}
-          pct={pct}
           onClose={() => setReviewOpen(false)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["blocks", today] });
+            qc.invalidateQueries({ queryKey: ["streak"] });
+            qc.invalidateQueries({ queryKey: ["days", "all"] });
+          }}
         />
       )}
+
     </>
   );
 }
