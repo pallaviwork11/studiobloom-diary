@@ -194,6 +194,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
         setCurrent(first);
         setRibbon(pickRibbon());
         prevId.current = first?.id;
+        setBurstKey((k) => k + 1);
       }
       setLoading(false);
     })();
@@ -201,6 +202,7 @@ export function ManifestationCard({ onClose }: { onClose: () => void }) {
       cancelled = true;
     };
   }, []);
+
 
   function another() {
     const next = pickRandom(affirmations, prevId.current ?? current?.id);
