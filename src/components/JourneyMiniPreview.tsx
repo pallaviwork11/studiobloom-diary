@@ -145,7 +145,7 @@ export function JourneyMiniPreview() {
       </div>
 
       <Link
-        to="/journey"
+        to="/app/journey"
         className="mt-4 flex min-h-[40px] items-center justify-center gap-1 rounded-full bg-white/70 px-3 py-2 text-xs font-bold text-[color:var(--color-magic)] shadow-sm transition hover:scale-[1.02]"
       >
         View full Journey →
