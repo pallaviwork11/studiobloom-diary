@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { celebrateAlbumRelease } from "@/lib/confetti";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -67,6 +68,7 @@ function Petals() {
 }
 
 export function EveningReviewFlow({ onClose }: Props) {
+  const qc = useQueryClient();
   const targetDate = useMemo(() => reviewTargetDate(new Date()), []);
   const [blocks, setBlocks] = useState<Block[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -153,11 +155,14 @@ export function EveningReviewFlow({ onClose }: Props) {
         completion_pct: stats.pct,
         streak: stats.streak,
         note: stats.note,
-      } as never);
+      } as never, { onConflict: "user_id,date" } as never);
       if (error) console.error("[EveningReview] day upsert failed", error);
+      qc.invalidateQueries({ queryKey: ["streak"] });
+      qc.invalidateQueries({ queryKey: ["days"] });
+      qc.invalidateQueries({ queryKey: ["blocks", targetDate] });
       setSaving(false);
     })();
-  }, [finished, stats, targetDate]);
+  }, [finished, stats, targetDate, qc]);
 
   // -------- render --------
   return (
