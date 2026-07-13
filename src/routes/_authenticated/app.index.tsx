@@ -103,14 +103,38 @@ function Index() {
     let cancelled = false;
     (async () => {
       const SEED: Array<Omit<NewTrack, "music_url"> & { music_url?: string | null }> = [
-        { emoji: "🎨", title: "Build Studio Bloom app", start_time: "11:00", end_time: "17:00", color: "lilac" },
-        { emoji: "🍽️", title: "Lunch", start_time: "12:00", end_time: "13:30", color: "peach" },
-        { emoji: "😴", title: "Power Nap", start_time: "17:30", end_time: "18:00", color: "lilac" },
-        { emoji: "🎤", title: "Interview — 9 Stories (BOSS)", start_time: "18:00", end_time: "20:00", color: "sky" },
-        { emoji: "🍽️", title: "Dinner", start_time: "20:10", end_time: "20:50", color: "peach" },
-        { emoji: "🎤", title: "Interview — Basic HR / Interview Questions", start_time: "20:50", end_time: "22:50", color: "sky" },
-        { emoji: "🎙️", title: "Interview — Practice All (out loud)", start_time: "23:00", end_time: "01:00", color: "blush" },
+        { emoji: "🌸", title: "Waxing", start_time: "09:15", end_time: "09:45", color: "blush" },
+        { emoji: "🛁", title: "Bath", start_time: "09:45", end_time: "10:15", color: "sky" },
+        { emoji: "🍳", title: "Breakfast", start_time: "10:15", end_time: "10:35", color: "peach" },
+        { emoji: "🎯", title: "Applications — BOSS (aim ~20)", start_time: "10:35", end_time: "12:05", color: "lilac" },
+        { emoji: "🎤", title: "Interview Prep — 9 Stories + HR Basics", start_time: "12:20", end_time: "13:50", color: "sky" },
+        { emoji: "🍳", title: "Cooking for the day", start_time: "13:50", end_time: "14:50", color: "peach" },
+        { emoji: "🌱", title: "Contra / Envato — Block 1", start_time: "14:50", end_time: "16:00", color: "mint" },
+        { emoji: "🧘‍♀️", title: "Yoga Class", start_time: "16:00", end_time: "17:00", color: "lilac" },
+        { emoji: "🎤", title: "Interview — Practice Out Loud", start_time: "17:30", end_time: "19:00", color: "sky" },
+        { emoji: "🎙️", title: "Interview Mock with Claude", start_time: "20:00", end_time: "22:00", color: "blush" },
+        { emoji: "🌱", title: "Contra / Envato — Block 3", start_time: "22:00", end_time: "23:00", color: "mint" },
       ];
+      const SEED_TITLES = new Set(SEED.map((s) => s.title));
+
+      // Clean up stale rows from earlier seed versions that ended up on today.
+      const STALE_TITLES = [
+        "Build Studio Bloom app",
+        "Lunch",
+        "Power Nap",
+        "Interview — 9 Stories (BOSS)",
+        "Dinner",
+        "Interview — Basic HR / Interview Questions",
+        "Interview — Practice All (out loud)",
+      ].filter((t) => !SEED_TITLES.has(t));
+      if (STALE_TITLES.length > 0) {
+        await supabase
+          .from("blocks")
+          .delete()
+          .eq("date", today)
+          .in("title", STALE_TITLES);
+      }
+
       const { data: existing, error } = await supabase
         .from("blocks")
         .select("title")
@@ -133,22 +157,6 @@ function Index() {
           console.error("[Seed] insert failed", insErr);
           return;
         }
-      }
-      // One-time reset: clear any statuses left over from earlier test runs
-      // so the album starts pending (0 XP, 0%). Runs once per browser.
-      try {
-        const RESET_KEY = `bloom.reset-pending.v1.${today}`;
-        if (!localStorage.getItem(RESET_KEY)) {
-          const { error: resErr } = await supabase
-            .from("blocks")
-            .update({ status: "pending" })
-            .eq("date", today)
-            .neq("status", "pending");
-          if (resErr) console.error("[Seed] reset failed", resErr);
-          localStorage.setItem(RESET_KEY, "1");
-        }
-      } catch {
-        /* ignore */
       }
       qc.invalidateQueries({ queryKey: ["blocks", today] });
     })();
