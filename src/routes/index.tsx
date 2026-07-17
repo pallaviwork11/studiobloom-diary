@@ -17,6 +17,11 @@ import { TopBar } from "@/components/TopBar";
 import { TrackCard } from "@/components/TrackCard";
 import { ProgressRing } from "@/components/ProgressRing";
 import { JourneyMiniPreview } from "@/components/JourneyMiniPreview";
+import { DogMascot } from "@/components/DogMascot";
+import {
+  GiftCallout,
+  ManifestationCard,
+} from "@/components/ManifestationCard";
 import heroFlower from "@/assets/clay-flower-hero.png";
 
 export const Route = createFileRoute("/")({
