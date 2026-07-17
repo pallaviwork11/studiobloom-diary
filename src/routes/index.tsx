@@ -93,7 +93,13 @@ function DemoLanding() {
   const today = todayISO();
   const [mood, setMood] = useState<Mood | null>(null);
   const [signedIn, setSignedIn] = useState(false);
-  const [blocks, setBlocks] = useState<Block[]>(SAMPLE_BLOCKS);
+  // Demo is stateless: every visitor loads a fresh copy of SAMPLE_BLOCKS.
+  // Nothing here writes to the database or persists between reloads.
+  const [blocks, setBlocks] = useState<Block[]>(() =>
+    SAMPLE_BLOCKS.map((b) => ({ ...b })),
+  );
+  const [bounceKey, setBounceKey] = useState(0);
+  const [giftOpen, setGiftOpen] = useState(false);
 
   useEffect(() => {
     setMood(moodForHour(new Date().getHours()));
@@ -109,6 +115,7 @@ function DemoLanding() {
 
   const setStatus = (id: string, status: BlockStatus) => {
     setBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
+    if (status === "done") setBounceKey((k) => k + 1);
   };
 
   return (
