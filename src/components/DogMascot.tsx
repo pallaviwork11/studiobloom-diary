@@ -166,7 +166,7 @@ export function DogMascot({
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="pointer-events-none absolute left-1/2 top-[calc(50%-180px)] w-[min(88vw,320px)] -translate-x-1/2 rounded-3xl border border-white/70 bg-white/95 px-5 py-3 text-center text-[15px] font-semibold text-[color:var(--color-magic)] shadow-[var(--shadow-soft)] sm:top-[calc(50%-220px)] sm:text-[16px]"
+            className="pointer-events-none absolute left-1/2 top-[calc(50%-190px)] w-[min(92vw,360px)] -translate-x-1/2 whitespace-normal break-words rounded-3xl border border-white/70 bg-white/95 px-5 py-3 text-center text-[15px] font-semibold leading-snug text-[color:var(--color-magic)] shadow-[var(--shadow-soft)] sm:top-[calc(50%-230px)] sm:text-[16px]"
             style={{
               animation: reduced
                 ? "fade-in 300ms ease-out both"
