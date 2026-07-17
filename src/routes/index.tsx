@@ -17,6 +17,11 @@ import { TopBar } from "@/components/TopBar";
 import { TrackCard } from "@/components/TrackCard";
 import { ProgressRing } from "@/components/ProgressRing";
 import { JourneyMiniPreview } from "@/components/JourneyMiniPreview";
+import { DogMascot } from "@/components/DogMascot";
+import {
+  GiftCallout,
+  ManifestationCard,
+} from "@/components/ManifestationCard";
 import heroFlower from "@/assets/clay-flower-hero.png";
 
 export const Route = createFileRoute("/")({
@@ -88,7 +93,13 @@ function DemoLanding() {
   const today = todayISO();
   const [mood, setMood] = useState<Mood | null>(null);
   const [signedIn, setSignedIn] = useState(false);
-  const [blocks, setBlocks] = useState<Block[]>(SAMPLE_BLOCKS);
+  // Demo is stateless: every visitor loads a fresh copy of SAMPLE_BLOCKS.
+  // Nothing here writes to the database or persists between reloads.
+  const [blocks, setBlocks] = useState<Block[]>(() =>
+    SAMPLE_BLOCKS.map((b) => ({ ...b })),
+  );
+  const [bounceKey, setBounceKey] = useState(0);
+  const [giftOpen, setGiftOpen] = useState(false);
 
   useEffect(() => {
     setMood(moodForHour(new Date().getHours()));
@@ -104,6 +115,7 @@ function DemoLanding() {
 
   const setStatus = (id: string, status: BlockStatus) => {
     setBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
+    if (status === "done") setBounceKey((k) => k + 1);
   };
 
   return (
@@ -244,6 +256,7 @@ function DemoLanding() {
             </div>
 
             <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+              <GiftCallout onClick={() => setGiftOpen(true)} />
               <div className="rounded-[24px] border border-white/70 bg-white/70 p-6 text-center shadow-[var(--shadow-soft)] backdrop-blur">
                 <div className="text-3xl">🔒</div>
                 <h2 className="mt-2 font-serif text-lg font-semibold text-[color:var(--color-magic)]">
@@ -268,6 +281,9 @@ function DemoLanding() {
           </div>
         </div>
       </main>
+
+      <DogMascot bounceKey={bounceKey} mood={mood} />
+      {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
     </>
   );
 }
