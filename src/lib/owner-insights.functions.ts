@@ -55,11 +55,51 @@ export const getOwnerInsights = createServerFn({ method: "GET" })
       (u) => new Date(u.created_at) >= weekAgo,
     ).length;
 
+    // Analytics — page_visits
+    const { count: totalVisits } = await supabaseAdmin
+      .from("page_visits")
+      .select("id", { count: "exact", head: true });
+
+    const { count: visits7d } = await supabaseAdmin
+      .from("page_visits")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", weekAgo.toISOString());
+
+    // Recent visit rows (for country + path aggregation, last 1000)
+    const { data: recentVisits } = await supabaseAdmin
+      .from("page_visits")
+      .select("path, country, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+
+    const countryCounts = new Map<string, number>();
+    const pathCounts = new Map<string, number>();
+    for (const v of recentVisits ?? []) {
+      const c = (v as { country: string | null }).country ?? "Unknown";
+      countryCounts.set(c, (countryCounts.get(c) ?? 0) + 1);
+      const p = (v as { path: string }).path ?? "/";
+      pathCounts.set(p, (pathCounts.get(p) ?? 0) + 1);
+    }
+    const topCountries = Array.from(countryCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([country, count]) => ({ country, count }));
+    const topPaths = Array.from(pathCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([path, count]) => ({ path, count }));
+
     return {
       totalUsers: users.length,
       recentSignups,
       totalTracks: totalTracks ?? 0,
       totalDays: totalDays ?? 0,
       users,
+      analytics: {
+        totalVisits: totalVisits ?? 0,
+        visits7d: visits7d ?? 0,
+        topCountries,
+        topPaths,
+      },
     };
   });
