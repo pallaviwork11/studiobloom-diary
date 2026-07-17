@@ -151,6 +151,7 @@ describe("days RLS", () => {
   it("A cannot SELECT/UPDATE/DELETE B's days row, cannot forge user_id", async () => {
     const today = new Date().toISOString().slice(0, 10);
 
+    // days PK is (user_id, date) — no `id` column.
     const { data: bDay, error: bErr } = await userB.client
       .from("days")
       .insert({ date: today, reflection: "B secret", xp_total: 42 })
@@ -161,28 +162,32 @@ describe("days RLS", () => {
 
     const { data: seen } = await userA.client
       .from("days")
-      .select("id")
-      .eq("id", bDay!.id);
+      .select("date")
+      .eq("user_id", userB.id)
+      .eq("date", today);
     expect(seen ?? []).toHaveLength(0);
 
     const { data: upd } = await userA.client
       .from("days")
       .update({ reflection: "hacked" })
-      .eq("id", bDay!.id)
+      .eq("user_id", userB.id)
+      .eq("date", today)
       .select();
     expect(upd ?? []).toHaveLength(0);
 
     const { data: del } = await userA.client
       .from("days")
       .delete()
-      .eq("id", bDay!.id)
+      .eq("user_id", userB.id)
+      .eq("date", today)
       .select();
     expect(del ?? []).toHaveLength(0);
 
     const { data: still } = await userB.client
       .from("days")
       .select("reflection")
-      .eq("id", bDay!.id)
+      .eq("user_id", userB.id)
+      .eq("date", today)
       .single();
     expect(still?.reflection).toBe("B secret");
 
