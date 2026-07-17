@@ -68,6 +68,11 @@ export interface MoodTheme {
   showStars: boolean;
 }
 
+// Background gradient is locked to the morning peachy-cream-white look at
+// every hour. Only greetings, accents, and mascot messages shift by mood.
+const MORNING_GRADIENT =
+  "linear-gradient(135deg, #ffe3f1 0%, #fff7ef 55%, #ffe8b8 100%)";
+
 export const MOOD_THEMES: Record<Mood, MoodTheme> = {
   morning: {
     mood: "morning",
@@ -75,7 +80,7 @@ export const MOOD_THEMES: Record<Mood, MoodTheme> = {
     greeting: "Good morning — a fresh album awaits you.",
     accent: "#ff9dc6",
     accentSoft: "#ffe3f1",
-    gradient: "linear-gradient(135deg, #ffe3f1 0%, #fff7ef 55%, #ffe8b8 100%)",
+    gradient: MORNING_GRADIENT,
     dogMessage: "morning cuddle! 🌷",
     showStars: false,
   },
@@ -85,7 +90,7 @@ export const MOOD_THEMES: Record<Mood, MoodTheme> = {
     greeting: "You're mid-album — keep the rhythm, you're doing beautifully.",
     accent: "#8fc9a4",
     accentSoft: "#d6f5e3",
-    gradient: "linear-gradient(135deg, #e9e3ff 0%, #ecf7ff 55%, #d6f5e3 100%)",
+    gradient: MORNING_GRADIENT,
     dogMessage: "one more track — you've got this ✨",
     showStars: false,
   },
@@ -95,7 +100,7 @@ export const MOOD_THEMES: Record<Mood, MoodTheme> = {
     greeting: "Time to release today's album.",
     accent: "#a58cf0",
     accentSoft: "#e3d9ff",
-    gradient: "linear-gradient(135deg, #c9b8ff 0%, #d5c1ff 45%, #f0d0ff 100%)",
+    gradient: MORNING_GRADIENT,
     dogMessage: "sweet night, friend 🌙",
     showStars: true,
   },
