@@ -71,6 +71,52 @@ function OwnerInsights() {
             <Stat label="Days released" value={data.totalDays} />
           </section>
 
+          <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Stat label="Page visits (all-time)" value={data.analytics.totalVisits} />
+            <Stat label="Page visits (7d)" value={data.analytics.visits7d} />
+          </section>
+
+          <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-3xl border border-white/60 bg-white/80 p-5 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-3 font-serif text-lg font-bold text-[color:var(--color-magic)]">
+                🌍 Top countries
+              </h2>
+              {data.analytics.topCountries.length === 0 ? (
+                <p className="text-sm text-[color:var(--color-muted-foreground)]">
+                  No visits recorded yet.
+                </p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {data.analytics.topCountries.map((c) => (
+                    <li key={c.country} className="flex justify-between border-b border-white/70 py-1">
+                      <span className="font-medium text-[color:var(--color-magic)]">{c.country}</span>
+                      <span className="text-[color:var(--color-muted-foreground)]">{c.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="rounded-3xl border border-white/60 bg-white/80 p-5 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-3 font-serif text-lg font-bold text-[color:var(--color-magic)]">
+                🔗 Top pages
+              </h2>
+              {data.analytics.topPaths.length === 0 ? (
+                <p className="text-sm text-[color:var(--color-muted-foreground)]">
+                  No visits recorded yet.
+                </p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {data.analytics.topPaths.map((p) => (
+                    <li key={p.path} className="flex justify-between gap-3 border-b border-white/70 py-1">
+                      <span className="truncate font-mono text-xs text-[color:var(--color-magic)]">{p.path}</span>
+                      <span className="text-[color:var(--color-muted-foreground)]">{p.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
           <section className="mt-8 rounded-3xl border border-white/60 bg-white/80 p-4 shadow-[var(--shadow-soft)] sm:p-6">
             <h2 className="mb-4 font-serif text-xl font-bold text-[color:var(--color-magic)]">
               Registered users
