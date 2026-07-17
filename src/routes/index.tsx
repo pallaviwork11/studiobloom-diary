@@ -256,6 +256,7 @@ function DemoLanding() {
             </div>
 
             <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+              <GiftCallout onClick={() => setGiftOpen(true)} />
               <div className="rounded-[24px] border border-white/70 bg-white/70 p-6 text-center shadow-[var(--shadow-soft)] backdrop-blur">
                 <div className="text-3xl">🔒</div>
                 <h2 className="mt-2 font-serif text-lg font-semibold text-[color:var(--color-magic)]">
@@ -280,6 +281,9 @@ function DemoLanding() {
           </div>
         </div>
       </main>
+
+      <DogMascot bounceKey={bounceKey} mood={mood} />
+      {giftOpen && <ManifestationCard onClose={() => setGiftOpen(false)} />}
     </>
   );
 }
