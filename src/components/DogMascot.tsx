@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import wave from "@/assets/clay-dog-wave.png";
-import cheer from "@/assets/clay-dog-cheer.png";
-import think from "@/assets/clay-dog-think.png";
-import sleep from "@/assets/clay-dog-sleep.png";
+import wave from "@/assets/clay-dog-wave.webp";
+import cheer from "@/assets/clay-dog-cheer.webp";
+import think from "@/assets/clay-dog-think.webp";
+import sleep from "@/assets/clay-dog-sleep.webp";
 import type { Mood } from "@/lib/studio-bloom";
 
 const POSES: Record<Mood, string> = {

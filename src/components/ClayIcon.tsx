@@ -1,11 +1,11 @@
-import love from "@/assets/clay-love.png";
-import home from "@/assets/clay-home.png";
-import money from "@/assets/clay-money.png";
-import career from "@/assets/clay-career.png";
-import health from "@/assets/clay-health.png";
-import travel from "@/assets/clay-travel.png";
-import family from "@/assets/clay-family.png";
-import magic from "@/assets/clay-magic.png";
+import love from "@/assets/clay-love.webp";
+import home from "@/assets/clay-home.webp";
+import money from "@/assets/clay-money.webp";
+import career from "@/assets/clay-career.webp";
+import health from "@/assets/clay-health.webp";
+import travel from "@/assets/clay-travel.webp";
+import family from "@/assets/clay-family.webp";
+import magic from "@/assets/clay-magic.webp";
 
 const MAP: Record<string, string> = {
   love, home, money, career, health, travel, family, magic,
