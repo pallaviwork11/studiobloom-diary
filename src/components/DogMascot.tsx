@@ -131,6 +131,8 @@ export function DogMascot({
               aria-hidden
               width={168}
               height={168}
+              fetchPriority="high"
+              decoding="async"
               className="h-[128px] w-[128px] sm:h-[168px] sm:w-[168px]"
               style={{
                 filter: "drop-shadow(0 14px 26px rgba(180,150,220,0.5))",
