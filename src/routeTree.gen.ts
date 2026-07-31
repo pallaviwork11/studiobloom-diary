@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as ApiPublicTrackVisitRouteImport } from './routes/api/public/track-visit'
 import { Route as AuthenticatedAppOwnerRouteImport } from './routes/_authenticated/app.owner'
@@ -29,6 +30,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapXmlRoute = SitemapXmlRouteImport.update({
+  id: '/sitemap/xml',
+  path: '/sitemap/xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
@@ -55,6 +61,7 @@ const AuthenticatedAppJourneyRoute = AuthenticatedAppJourneyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/app/journey': typeof AuthenticatedAppJourneyRoute
   '/app/owner': typeof AuthenticatedAppOwnerRoute
   '/api/public/track-visit': typeof ApiPublicTrackVisitRoute
@@ -63,6 +70,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/app/journey': typeof AuthenticatedAppJourneyRoute
   '/app/owner': typeof AuthenticatedAppOwnerRoute
   '/api/public/track-visit': typeof ApiPublicTrackVisitRoute
@@ -73,6 +81,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/_authenticated/app/journey': typeof AuthenticatedAppJourneyRoute
   '/_authenticated/app/owner': typeof AuthenticatedAppOwnerRoute
   '/api/public/track-visit': typeof ApiPublicTrackVisitRoute
@@ -83,6 +92,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/sitemap/xml'
     | '/app/journey'
     | '/app/owner'
     | '/api/public/track-visit'
@@ -91,6 +101,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/sitemap/xml'
     | '/app/journey'
     | '/app/owner'
     | '/api/public/track-visit'
@@ -100,6 +111,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/sitemap/xml'
     | '/_authenticated/app/journey'
     | '/_authenticated/app/owner'
     | '/api/public/track-visit'
@@ -110,6 +122,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  SitemapXmlRoute: typeof SitemapXmlRoute
   ApiPublicTrackVisitRoute: typeof ApiPublicTrackVisitRoute
 }
 
@@ -134,6 +147,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap/xml': {
+      id: '/sitemap/xml'
+      path: '/sitemap/xml'
+      fullPath: '/sitemap/xml'
+      preLoaderRoute: typeof SitemapXmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/': {
@@ -186,6 +206,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  SitemapXmlRoute: SitemapXmlRoute,
   ApiPublicTrackVisitRoute: ApiPublicTrackVisitRoute,
 }
 export const routeTree = rootRouteImport
