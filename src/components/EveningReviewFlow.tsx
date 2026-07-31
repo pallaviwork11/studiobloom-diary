@@ -12,10 +12,10 @@ import {
   xpFor,
 } from "@/lib/studio-bloom";
 import { ManifestationCard } from "@/components/ManifestationCard";
-import dance1 from "@/assets/clay-dog-dance-1.png";
-import dance2 from "@/assets/clay-dog-dance-2.png";
-import dance3 from "@/assets/clay-dog-dance-3.png";
-import dance4 from "@/assets/clay-dog-dance-4.png";
+import dance1 from "@/assets/clay-dog-dance-1.webp";
+import dance2 from "@/assets/clay-dog-dance-2.webp";
+import dance3 from "@/assets/clay-dog-dance-3.webp";
+import dance4 from "@/assets/clay-dog-dance-4.webp";
 
 const DANCE_FRAMES = [dance1, dance2, dance3, dance4];
 const CHEER_MESSAGES = [

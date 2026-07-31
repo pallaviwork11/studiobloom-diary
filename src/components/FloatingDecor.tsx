@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import flower from "@/assets/clay-flower.png";
-import sparkle from "@/assets/clay-sparkle.png";
-import fairy1 from "@/assets/clay-fairy-1.png";
-import fairy2 from "@/assets/clay-fairy-2.png";
+import flower from "@/assets/clay-flower.webp";
+import sparkle from "@/assets/clay-sparkle.webp";
+import fairy1 from "@/assets/clay-fairy-1.webp";
+import fairy2 from "@/assets/clay-fairy-2.webp";
 
 type Item = {
   src: string;

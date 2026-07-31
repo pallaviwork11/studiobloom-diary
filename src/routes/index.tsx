@@ -22,7 +22,7 @@ import {
   GiftCallout,
   ManifestationCard,
 } from "@/components/ManifestationCard";
-import heroFlower from "@/assets/clay-flower-hero.png";
+import heroFlower from "@/assets/clay-flower-hero.webp";
 
 export const Route = createFileRoute("/")({
   ssr: false,

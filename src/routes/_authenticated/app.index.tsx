@@ -29,7 +29,7 @@ import { EveningReleaseCard } from "@/components/EveningReleaseCard";
 import { AmbientSound } from "@/components/AmbientSound";
 import { WelcomePop } from "@/components/WelcomePop";
 import { SettingsPanel } from "@/components/SettingsPanel";
-import heroFlower from "@/assets/clay-flower-hero.png";
+import heroFlower from "@/assets/clay-flower-hero.webp";
 
 export const Route = createFileRoute("/_authenticated/app/")({
   component: Index,
